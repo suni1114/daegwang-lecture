@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24년차 디자이너가 본 디자인 현장과 뽑고 싶은 디자이너</title>
+<style>
+@font-face{font-family:Pretendard;font-weight:500;src:url(assets/fonts/Pretendard-Medium.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:700;src:url(assets/fonts/Pretendard-Bold.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:800;src:url(assets/fonts/Pretendard-ExtraBold.woff2) format('woff2')}
+/* 색: 1교시 고유 색(주황빛 빨강). 구조와 부품은 2교시와 같음 */
+:root{--acc:#DE4422;--deep:#2A1D19;--ink:#171719;--bg:#FAF8F6;--peach:#FFC4AF;--band:#FFE1D6;--tint:#FCECE9;--sub:#55575E;--mute:#9C9EA5;--line:#E3DDD9}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1b1c1f;overflow:hidden}
+body{font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;color:var(--ink)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+
+/* ── 슬라이드 공통 (1920×1080, 요소는 좌표로 배치) ── */
+.slide{position:absolute;width:1920px;height:1080px;transform-origin:center center;display:none;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--bg)}
+.slide.on{display:block}
+.slide>*{position:absolute}
+.slide img{display:block}
+.hl{background:linear-gradient(transparent 55%,var(--peach) 55%);padding:0 6px}
+.acc{color:var(--acc)}
+b{font-weight:800}
+
+/* 위쪽: 진행 표시(글자) + 로고, 아래: 쪽 번호 */
+.nav{left:96px;top:52px;display:flex;gap:30px;font-size:22px;font-weight:700;color:var(--mute)}
+.nav span{position:relative;cursor:pointer;transition:color .15s}
+.nav span:hover{color:var(--acc)}.nav.w span:hover{color:#fff}
+.nav .now{color:var(--acc);font-weight:800}
+.nav .now::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:4px;border-radius:2px;background:var(--acc);transform-origin:left}
+.nav.w{color:rgba(255,255,255,.55)}.nav.w .now{color:#fff}.nav.w .now::after{background:var(--peach)}
+.logo{right:96px;top:40px;height:60px}
+.pg{right:96px;bottom:34px;font-size:22px;font-weight:700;color:var(--mute)}
+.pg.w{color:rgba(255,255,255,.6)}
+
+h2{font-size:80px;font-weight:800;letter-spacing:-.03em;line-height:1.18}
+.slide>h2{left:96px;top:150px}
+.lead{font-size:34px;line-height:1.5;color:var(--sub)}
+.slide>.lead{left:96px;top:262px;right:96px}
+.lead b{color:var(--ink)}
+
+/* 말풍선 모티프 */
+.bb{border-radius:70px}
+.bb::after{content:"";position:absolute;width:70px;height:70px;background:inherit;bottom:-22px;left:90px;transform:skewX(-28deg);border-radius:0 0 22px 0}
+.bb.r::after{left:auto;right:90px;transform:skewX(28deg);border-radius:0 0 0 22px}
+.dots{display:flex;gap:22px;align-items:center;justify-content:center;height:100%}
+.dots i{width:34px;height:34px;border-radius:50%;background:currentColor}
+.dots.s i{width:26px;height:26px}
+
+/* 목록: 카드 없이 번호와 선으로 */
+.li{display:grid;align-items:center;border-top:2px solid var(--line)}
+.li:last-child{border-bottom:2px solid var(--line)}
+.no{font-size:44px;font-weight:800;color:var(--acc)}
+.k{font-size:28px;font-weight:800;color:var(--acc)}
+.v{font-size:50px;font-weight:800;line-height:1.25}
+.d{font-size:30px;color:var(--sub);line-height:1.4;margin-top:4px}
+.cap{font-size:24px;font-weight:700;color:var(--mute)}
+.band{background:var(--band);border-top:0!important;border-bottom:0!important;border-radius:24px;margin:0 -30px;padding-left:30px;padding-right:30px}
+.big{font-size:130px;font-weight:800;color:var(--acc);letter-spacing:-.03em;line-height:1}
+
+/* 비교(왼쪽 예전·오른쪽 강조 블록) */
+.cmpbg{left:1000px;top:340px;right:0;bottom:0;background:var(--acc);border-radius:48px 0 0 0}
+.ch{font-size:40px;font-weight:800}
+.cl .li{padding:18px 0;font-size:34px;font-weight:700;line-height:1.35}
+.cl.w .li{border-color:rgba(255,255,255,.35);color:#fff}
+.foot{left:0;right:0;top:930px;height:150px;background:var(--band);display:flex;align-items:center;padding:0 96px;font-size:36px;font-weight:800;line-height:1.4}
+
+/* 아직 채우지 않은 곳 */
+.todo{color:var(--acc);background:var(--tint);border:2px dashed var(--acc);border-radius:10px;padding:0 10px;font-weight:700;font-size:.8em}
+.ph{border:4px dashed #D9CBC4;border-radius:28px;background:rgba(255,255,255,.6);color:var(--mute);font-size:30px;font-weight:700;line-height:1.5;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+
+/* 간지 */
+.div{background:var(--acc);color:#fff}
+.div .bigno{left:60px;top:70px;font-size:620px;font-weight:800;letter-spacing:-.05em;line-height:1;color:rgba(255,255,255,.13)}
+.div .t{left:96px;top:330px;font-size:130px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.div .s{left:104px;top:660px;font-size:44px;font-weight:700}
+.div .time{left:104px;top:760px;background:#fff;color:var(--acc);font-size:28px;font-weight:800;padding:10px 30px;border-radius:999px}
+.div .toc{left:96px;right:96px;top:900px;border-top:2px solid rgba(255,255,255,.35);padding-top:30px;display:grid;grid-template-columns:repeat(4,1fr);font-size:30px;font-weight:700;color:rgba(255,255,255,.55)}
+.div .toc span{cursor:pointer;transition:color .15s}.div .toc span:hover{color:#fff}
+.div .toc .now{color:var(--peach);font-weight:800}
+
+/* ── 움직임: 장이 열릴 때 한 번, 말풍선 점은 계속 ── */
+@keyframes pop{from{opacity:0;transform:scale(.55)}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-60px)}}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-12px);opacity:1}}
+.bb{transform-origin:15% 100%;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}.bb.r{transform-origin:85% 100%}
+.bb:hover{transform:scale(1.05) rotate(-1.5deg)}
+.slide.on .bb{animation:pop .55s cubic-bezier(.2,1.5,.4,1) var(--d,.2s) backwards}
+.dots i{animation:dot 1.3s infinite}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+.bb:hover .dots i{animation-duration:.6s}
+.slide.on .nav .now::after{animation:grow .5s ease-out .25s backwards}
+.slide.on .draw{transform-origin:left;animation:grow .9s ease-out .1s backwards}
+.slide.on .up{animation:up .5s ease-out var(--d,.2s) backwards}
+.slide.on .li{animation:up .45s ease-out backwards}
+.slide.on .li:nth-child(1){animation-delay:.15s}.slide.on .li:nth-child(2){animation-delay:.25s}.slide.on .li:nth-child(3){animation-delay:.35s}.slide.on .li:nth-child(4){animation-delay:.45s}.slide.on .li:nth-child(5){animation-delay:.55s}
+.slide.on.div .bigno{animation:slidein .7s ease-out backwards}
+.slide.on.div .t{animation:up .6s ease-out .25s backwards}
+.slide.on.div .s,.slide.on.div .time{animation:up .6s ease-out .45s backwards}
+.slide.on.div .toc{animation:up .6s ease-out .65s backwards}
+body.grid .slide *,body.grid .slide *::after,body.still .slide *,body.still .slide *::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){.slide *,.slide *::after{animation:none!important}}
+@media print{.slide *,.slide *::after{animation:none!important}}
+@media print{html,body{background:#fff;overflow:visible}#stage{position:static;display:block}#notes,#bar{display:none!important}
+  .slide{display:block!important;position:relative;transform:none!important;box-shadow:none;page-break-after:always}
+  @page{size:1920px 1080px;margin:0}}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(20,21,24,.94);color:#e8e8ea;font-size:18px;line-height:1.65;padding:18px 28px 22px;display:none;white-space:pre-wrap;z-index:5}
+#notes.on{display:block}
+#notes b{color:#ffb9a3;display:block;margin-bottom:6px;font-size:14px;letter-spacing:.02em}
+#notes .todo{font-size:1em;background:none;border-width:1px;color:#ffb9a3;border-color:#ffb9a3}
+#bar{position:fixed;right:16px;bottom:12px;color:rgba(255,255,255,.55);font-size:13px;z-index:6;user-select:none}
+body.grid{overflow:auto}
+body.grid #stage{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:16px}
+body.grid .slide{display:block;position:relative;cursor:pointer;box-shadow:none}
+body.grid .gcell{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
+</style></head>
+<body><div id="stage">
+
+<!-- 01 표지 -->
+<section class="slide" data-notes="[00:00 – 01:00 · 1분]<br>안녕하세요. 우리기획 디자인팀장 서승미입니다. 오늘 1시간 동안 24년 동안 디자인 현장이 어떻게 달라졌는지, 요즘 현장에서는 AI를 어디까지 쓰는지, 그리고 팀장으로서 어떤 신입과 일하고 싶은지를 이야기하겠습니다.<br>(시작 질문) &quot;여러분 중에 이미 AI로 그림이나 디자인을 만들어 본 사람?&quot; 손 들게 하기." style="background:var(--acc);color:#fff">
+<img src="assets/로고-woori-white.png" alt="우리기획" style="left:96px;top:56px;height:76px">
+<div style="right:-220px;top:-260px;width:820px;height:820px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+<div class="bb" style="--d:.1s;left:96px;top:186px;width:1190px;height:620px;background:#fff;color:var(--ink);padding:64px 84px">
+  <div style="font-size:30px;font-weight:800;color:var(--acc)">대광고 AI디자인과 기업 전문가 초청 특강 · 1교시</div>
+  <div style="font-size:92px;font-weight:800;letter-spacing:-.04em;line-height:1.18;margin-top:24px">24년차 디자이너가 본<br>디자인 현장과<br><span class="acc">뽑고 싶은 디자이너</span></div>
+</div>
+<div class="bb r" style="--d:.7s;left:1400px;top:330px;width:380px;height:190px;background:var(--peach);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="bb" style="--d:1.1s;left:1470px;top:610px;width:300px;height:150px;background:rgba(255,255,255,.2);color:#fff"><div class="dots s"><i></i><i></i><i></i></div></div>
+<div style="left:96px;top:868px;font-size:40px;font-weight:700">AI 시대에도 달라지지 않는 것, 달라진 것, 그리고 함께 일하고 싶은 신입</div>
+<div style="left:96px;top:952px;font-size:30px;font-weight:700;opacity:.85">서승미 팀장 · 우리기획 디자인팀 · 2026.12 · <span class="todo" style="font-size:24px">강의 날짜 확정 후 입력</span></div>
+</section>
+
+<!-- 02 자기소개 -->
+<section class="slide" data-notes="[01:00 – 03:00 · 2분]<br>공예학과를 나와 디자이너 일을 시작해 24년째입니다. 제조사(만년필 회사)와 IT 서비스(음악 서비스)에서는 인하우스로, 에이전시에서는 여러 고객사의 일을 받아서, 지금은 IT 기업의 디자인팀장으로 일합니다. 회사 유형마다 디자이너가 하는 일이 다르다는 것도 직접 겪었습니다.<br><span class='todo'>개인 에피소드 한 줄 — 예: 첫 직장에서 처음 맡았던 일</span><br>오늘 이야기는 교과서에 있는 내용이 아니라 제가 현장에서 본 것을 말씀드리는 것입니다.">
+<div style="left:0;top:0;width:640px;height:1080px;background:var(--tint)"></div>
+<nav class="nav"><span class="now">도입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<img src="assets/강사-seo-seungmi.jpg" alt="" style="left:160px;top:230px;width:320px;height:320px;border-radius:50%;object-fit:cover;border:10px solid #fff">
+<div style="left:0;top:596px;width:640px;text-align:center;font-size:84px;font-weight:800;letter-spacing:-.02em">서승미 <span style="font-size:52px">팀장</span></div>
+<div style="left:0;top:716px;width:640px;text-align:center;font-size:34px;font-weight:700;color:var(--acc);line-height:1.5">우리기획 디자인팀<br>UI/UX 디자이너 24년차</div>
+<h2 style="left:736px">저는 이런 일을 해 왔습니다</h2>
+<p class="lead" style="left:736px;width:1088px">제조사 · IT 서비스 · 에이전시 · IT 기업, <b>회사 유형별로 모두</b> 일해 봤습니다.</p>
+<div style="left:736px;right:96px;top:390px">
+  <div class="li" style="grid-template-columns:200px 1fr;height:118px"><span class="k">전공</span><div><div class="v" style="font-size:44px">공예학과 · UI/UX 디자인 24년</div><div class="d" style="font-size:26px">대한민국 미술대전 공예부문 등 입선·특선</div></div></div>
+  <div class="li" style="grid-template-columns:200px 1fr;height:118px"><span class="k">인하우스</span><div><div class="v" style="font-size:44px">아피스 만년필 · 벅스뮤직</div><div class="d" style="font-size:26px">제조사와 IT 서비스의 인하우스 디자이너</div></div></div>
+  <div class="li" style="grid-template-columns:200px 1fr;height:118px"><span class="k">에이전시</span><div><div class="v" style="font-size:44px">디자인모토 → <span class="hl">우리기획 팀장</span></div></div></div>
+  <div class="li" style="grid-template-columns:200px 1fr;height:118px"><span class="k">하는 일</span><div><div class="v" style="font-size:44px">기업 브랜딩 총괄</div><div class="d" style="font-size:26px">ERP·사내 시스템 UI/UX 설계</div></div></div>
+  <div class="li" style="grid-template-columns:200px 1fr;height:118px"><span class="k">교육</span><div><div class="v" style="font-size:44px">동그라미재단 AI 교육 보조강사</div></div></div>
+</div>
+<span class="pg">2 / 34</span>
+</section>
+
+<!-- 03 오늘 이야기 -->
+<section class="slide" data-notes="[03:00 – 04:00 · 1분]<br>순서는 네 가지입니다. 중간중간 퀴즈를 낼 테니 편하게 답해 주세요. 맞고 틀리는 건 상관없습니다.<br>마지막 네 번째 이야기가 오늘 가장 말하고 싶은 부분입니다. &quot;팀장 입장에서 어떤 신입을 뽑고 싶은가.&quot;">
+<div style="left:0;top:0;width:800px;height:1080px;background:var(--acc)"></div>
+<img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<div style="left:96px;top:150px;font-size:30px;font-weight:800;color:#fff;opacity:.8">오늘 이야기</div>
+<div style="left:96px;top:220px;width:230px;height:230px;border-radius:50%;background:var(--peach);font-size:160px;font-weight:800;display:flex;align-items:center;justify-content:center">4</div>
+<div style="left:96px;top:496px;font-size:92px;font-weight:800;line-height:1.2;letter-spacing:-.03em;color:#fff">네 가지<br>이야기</div>
+<div style="left:96px;top:770px;width:620px;font-size:32px;line-height:1.55;color:#fff;opacity:.92">중간중간 퀴즈를 냅니다. 맞고 틀리는 건 상관없어요. 마지막 <b>네 번째 이야기</b>가 오늘 가장 하고 싶은 이야기입니다.</div>
+<h2 style="left:896px">60분 동안<br>이렇게 진행합니다</h2>
+<div style="left:896px;right:96px;top:420px">
+  <div class="li" data-go="4" style="grid-template-columns:96px 1fr 100px;height:108px;cursor:pointer"><span class="no">01</span><div><b style="font-size:40px">24년간 달라진 디자인 현장</b><div class="d" style="font-size:26px;margin:0">도구의 변화와 지금의 트렌드</div></div><span class="cap" style="text-align:right;font-size:28px">14분</span></div>
+  <div class="li" data-go="9" style="grid-template-columns:96px 1fr 100px;height:108px;cursor:pointer"><span class="no">02</span><div><b style="font-size:40px">현업에서 만든 것들</b><div class="d" style="font-size:26px;margin:0">브랜딩 · 홈페이지 · 앱, 그리고 AI 활용</div></div><span class="cap" style="text-align:right;font-size:28px">14분</span></div>
+  <div class="li" data-go="18" style="grid-template-columns:96px 1fr 100px;height:108px;cursor:pointer"><span class="no">03</span><div><b style="font-size:40px">AI 시대에도 필요한 기본기와 태도</b><div class="d" style="font-size:26px;margin:0">직무 변화, 기본기, 고객과의 일</div></div><span class="cap" style="text-align:right;font-size:28px">14분</span></div>
+  <div class="li band" data-go="24" style="grid-template-columns:96px 1fr 100px;height:108px;cursor:pointer"><span class="no">04</span><div><b style="font-size:40px">함께 일하고 싶은 신입 디자이너</b><div class="d" style="font-size:26px;margin:0;color:var(--ink)">팀장이 보는 채용의 기준</div></div><span class="cap" style="text-align:right;font-size:28px;color:var(--acc)">10분</span></div>
+  <div class="li" style="grid-template-columns:96px 1fr 100px;height:108px"><span class="no" style="font-size:30px">정리</span><div><b style="font-size:40px">마무리와 질문</b><div class="d" style="font-size:26px;margin:0">2교시 김나경 디자이너로 연결</div></div><span class="cap" style="text-align:right;font-size:28px">4분</span></div>
+</div>
+<span class="pg">3 / 34</span>
+</section>
+
+<!-- 간지 01 -->
+<section class="slide div" data-notes="[04:00 – 04:30]<br>첫 번째 이야기입니다. 제가 디자이너가 된 때부터 지금까지 무엇이 달라졌는지부터 보겠습니다.">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="bigno">01</div><div class="t">24년간 달라진<br>디자인 현장</div><div class="s">도구는 어떻게 바뀌었고, 지금의 트렌드는 무엇인가</div><div class="time">약 14분</div>
+<div class="bb r" style="left:1360px;top:150px;width:420px;height:210px;background:var(--peach);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="toc"><span class="now" data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></div>
+</section>
+
+<!-- 05 도구와 화면이 바뀌어 온 24년 -->
+<section class="slide" data-notes="[04:30 – 08:00 · 3분 30초]<br>시기별로 간단히 말하되, 연도와 도구는 본인 경험에 맞게 고쳐서 말하기. (슬라이드의 연대는 일반적인 흐름이므로 정확한 연도는 발표 전에 확인)<br>- 2000년대 초: 인쇄물과 초기 웹. 이미지를 자르고 HTML 표 안에 끼워 넣던 시절.<br>- 후반: 플래시, 홈페이지가 회사 필수품.<br>- 2010년대: 스마트폰이 나오면서 화면이 여러 가지가 됨. 같은 디자인을 여러 크기에 맞춰야 함.<br>- 후반: 도구가 브라우저 안으로 들어오고, 디자이너와 개발자가 같은 파일을 봄.<br>- 지금: 생성 AI.<br>핵심 한마디: &quot;도구가 바뀔 때마다 '이제 디자이너는 필요 없다'는 말이 있었는데, 그때마다 일의 모양이 바뀌었을 뿐 디자이너는 계속 필요했습니다.&quot; (본인 경험이 이 말과 맞는지 확인)">
+<nav class="nav"><span class="now" data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>도구와 화면이 바뀌어 온 24년</h2>
+<p class="lead">디자이너가 만드는 것과 쓰는 도구는 <b>5번 크게</b> 바뀌었습니다.</p>
+<div class="draw" style="left:96px;right:96px;top:494px;height:4px;background:var(--ink)"></div>
+<div style="left:96px;right:96px;top:380px;display:grid;grid-template-columns:repeat(5,1fr);column-gap:30px">
+  <div class="up" style="--d:.2s"><div class="k" style="height:100px;font-size:30px;padding-top:20px">2000년대 초</div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--ink)"></i><b style="display:block;font-size:46px;margin-top:30px;line-height:1.2;letter-spacing:-.02em">인쇄물과<br>초기 웹</b><p class="d" style="font-size:26px;margin-top:14px">포토샵·일러스트로 만들고, 이미지를 잘라 HTML에 끼워 넣던 시절</p></div>
+  <div class="up" style="--d:.4s"><div class="k" style="height:100px;font-size:30px;padding-top:20px">2000년대 후반</div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--ink)"></i><b style="display:block;font-size:46px;margin-top:30px;line-height:1.2;letter-spacing:-.02em">웹의<br>확대</b><p class="d" style="font-size:26px;margin-top:14px">플래시 인터랙션, 포털과 쇼핑몰. 홈페이지가 회사의 필수품이 됨</p></div>
+  <div class="up" style="--d:.6s"><div class="k" style="height:100px;font-size:30px;padding-top:20px">2010년대 초</div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--ink)"></i><b style="display:block;font-size:46px;margin-top:30px;line-height:1.2;letter-spacing:-.02em">모바일<br>&nbsp;</b><p class="d" style="font-size:26px;margin-top:14px">스마트폰과 앱. 화면 크기가 한 가지가 아니게 됨 (반응형)</p></div>
+  <div class="up" style="--d:.8s"><div class="k" style="height:100px;font-size:30px;padding-top:20px">2010년대 후반</div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--ink)"></i><b style="display:block;font-size:46px;margin-top:30px;line-height:1.2;letter-spacing:-.02em">협업<br>도구</b><p class="d" style="font-size:26px;margin-top:14px">피그마 같은 브라우저 기반 도구, 디자이너와 개발자가 한 화면에서</p></div>
+  <div class="up" style="--d:1s"><div class="k" style="height:100px;font-size:30px;padding-top:20px">2020년대</div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 10px var(--tint)"></i><b class="acc" style="display:block;font-size:46px;margin-top:30px;line-height:1.2;letter-spacing:-.02em">생성<br>AI</b><p class="d" style="font-size:26px;margin-top:14px">이미지·시안·코드까지 AI가 만든다. <b style="color:var(--ink)">지금 여러분이 있는 곳</b></p></div>
+</div>
+<div class="foot" style="font-size:30px;font-weight:700"><span class="todo" style="font-size:28px">제가 실제로 썼던 도구와 에피소드 — 예: 처음 쓴 포토샵 버전, 플래시, 첫 모바일 프로젝트</span></div>
+</section>
+
+<!-- 06 일하는 방식은 이렇게 달라졌습니다 -->
+<section class="slide" data-notes="[08:00 – 10:30 · 2분 30초]<br>같은 &quot;디자이너&quot;인데 일하는 방식이 이렇게 다릅니다. 특히 마지막 줄을 기억해 주세요. 만드는 속도는 AI 덕분에 엄청나게 빨라졌지만, 그래서 오히려 &quot;무엇을 만들지 정하는 것&quot;과 &quot;고르는 것&quot;이 디자이너의 일이 되었습니다.<br><span class='todo'>본인이 체감한 가장 큰 변화 한 가지</span>">
+<div style="left:960px;top:0;width:960px;height:1080px;background:var(--acc)"></div>
+<nav class="nav"><span class="now" data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<h2 style="font-size:72px">일하는 방식은<br>이렇게 달라졌습니다</h2>
+<div style="left:1050px;top:150px;width:780px;font-size:36px;font-weight:700;line-height:1.5;color:#fff">만드는 속도가 빨라진 만큼,<br><b>정하고 고르는 일</b>이 디자이너의 일이 됐습니다.</div>
+<div style="left:96px;top:400px;font-size:40px;font-weight:800;color:var(--mute)">처음 일할 때</div>
+<div style="left:96px;top:470px;width:780px">
+  <div class="li" style="grid-template-columns:1fr;height:132px;align-content:center"><span class="cap">결과물</span><span style="font-size:36px;font-weight:700;color:var(--sub)">인쇄물, 고정된 웹페이지</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:132px;align-content:center"><span class="cap">시안 작업</span><span style="font-size:36px;font-weight:700;color:var(--sub)">시안 하나에 하루 이상</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:132px;align-content:center"><span class="cap">협업</span><span style="font-size:36px;font-weight:700;color:var(--sub)">파일을 주고받고, 개발자에게 이미지를 전달</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:132px;align-content:center;border-bottom:0"><span class="cap">디자이너의 역할</span><span style="font-size:36px;font-weight:700;color:var(--sub)">직접 만드는 사람</span></div>
+</div>
+<div style="left:1050px;top:400px;font-size:40px;font-weight:800;color:var(--peach)">지금</div>
+<div style="left:1050px;top:470px;width:780px;color:#fff">
+  <div class="li" style="grid-template-columns:1fr;height:132px;align-content:center;border-color:rgba(255,255,255,.35)"><span style="font-size:24px;font-weight:700;opacity:.75">결과물</span><span style="font-size:38px;font-weight:800;line-height:1.3">웹·앱·SNS·영상, 여러 화면 크기와 매체</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:132px;align-content:center;border-color:rgba(255,255,255,.35)"><span style="font-size:24px;font-weight:700;opacity:.75">시안 작업</span><span style="font-size:38px;font-weight:800;line-height:1.3">AI로 여러 안이 몇 분 만에</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:132px;align-content:center;border-color:rgba(255,255,255,.35)"><span style="font-size:24px;font-weight:700;opacity:.75">협업</span><span style="font-size:38px;font-weight:800;line-height:1.3">한 파일에서 같이 보고 바로 수정</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:132px;align-content:center;border-color:rgba(255,255,255,.35);border-bottom:0"><span style="font-size:24px;font-weight:700;opacity:.75">디자이너의 역할</span><span style="font-size:38px;font-weight:800;line-height:1.3;color:var(--peach)">무엇을 만들지 정하고, 고르고, 책임지는 사람</span></div>
+</div>
+<span class="pg w">6 / 34</span>
+</section>
+
+<!-- 07 지금 현장의 트렌드 -->
+<section class="slide" data-notes="[10:30 – 14:00 · 3분 30초]<br>(트렌드 1~3은 오늘 이야기와 연결되는 일반적인 흐름이고, 4번은 팀장님이 현장에서 직접 느끼는 것을 채워 주세요.)<br>고객이 요구하는 것이 &quot;로고 하나&quot;에서 &quot;브랜드 전체&quot;로 넓어졌다는 점이 다음 파트의 현업 사례로 이어집니다.">
+<nav class="nav"><span class="now" data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>지금 현장의 트렌드</h2>
+<p class="lead">채용 공고와 고객사 요청에서 <b>요즘 실제로 달라진 점</b>입니다.</p>
+<div style="left:96px;right:96px;top:380px">
+  <div class="li" style="grid-template-columns:110px 600px 1fr;height:140px"><span class="no">01</span><b style="font-size:52px">AI는 이제 기본 도구</b><div class="d" style="margin:0;font-size:28px">시안·이미지·코드 모두 AI와 함께 만든다<br>&quot;쓸 줄 아느냐&quot;가 아니라 &quot;어떻게 쓰느냐&quot;를 본다</div></div>
+  <div class="li" style="grid-template-columns:110px 600px 1fr;height:140px"><span class="no">02</span><b style="font-size:52px">브랜드 경험의 통합</b><div class="d" style="margin:0;font-size:28px">로고만이 아니라 홈페이지·앱·SNS·인쇄물까지 한 톤으로<br>고객은 디자인을 한 번에 맡기고 싶어 한다</div></div>
+  <div class="li" style="grid-template-columns:110px 600px 1fr;height:140px"><span class="no">03</span><b style="font-size:52px">빨라진 제작 주기</b><div class="d" style="margin:0;font-size:28px">한 달 걸리던 일이 며칠로<br>속도가 빨라진 만큼 방향을 맞추는 대화가 중요</div></div>
+  <div class="li band" style="grid-template-columns:110px 600px 1fr;height:140px"><span class="no">04</span><span class="todo" style="font-size:30px;justify-self:start">요즘 제가 보는 트렌드 — 직접 입력</span><span class="todo" style="font-size:26px;justify-self:start">근거가 되는 현업 사례</span></div>
+</div>
+<span class="pg">7 / 34</span>
+</section>
+
+<!-- 08 달라진 것, 달라지지 않은 것 -->
+<section class="slide" data-notes="[14:00 – 18:00 · 첫 번째 이야기 정리, 필요하면 여기서 시간을 조절]<br>첫 번째 이야기를 이렇게 정리합니다. 달라진 것은 도구와 속도이고, 달라지지 않은 것은 사람을 위해 설명할 수 있게 만든다는 점입니다.<br>다음 파트에서는 제가 실제로 만든 결과물을 보여 드립니다.">
+<div class="cmpbg"></div>
+<nav class="nav"><span class="now" data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>달라진 것, 그리고 달라지지 않은 것</h2>
+<div class="ch" style="left:96px;top:390px;color:var(--mute)">달라진 것</div>
+<div class="cl" style="left:96px;top:460px;width:820px;color:var(--sub)">
+  <div class="li">쓰는 도구</div><div class="li">화면과 매체의 종류</div><div class="li">제작 속도</div><div class="li">한 사람이 맡는 일의 범위</div>
+</div>
+<div class="ch" style="left:1080px;top:390px;color:var(--peach)">달라지지 않은 것</div>
+<div class="cl w" style="left:1080px;right:96px;top:460px">
+  <div class="li">고객의 문제를 해결하는 일이라는 점</div><div class="li">사람이 보고 쓰는 것을 만든다는 점</div><div class="li">왜 그렇게 만들었는지 설명해야 한다는 점</div><div class="li"><span class="todo" style="background:#fff">본인이 24년간 변하지 않았다고 느끼는 것</span></div>
+</div>
+<div class="foot">도구가 바뀌어도 디자이너가 하는 일의 중심은 같습니다. 그래서&nbsp;<span class="hl">기본기</span>가 중요합니다.</div>
+</section>
+
+<!-- 간지 02 -->
+<section class="slide div" data-notes="[18:00 – 18:30]<br>이제 교과서가 아니라 실제 납품한 결과물을 보겠습니다. 고객사 작업은 공개 가능한 범위만 보여 드립니다.">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="bigno">02</div><div class="t">현업에서<br>만든 것들</div><div class="s">브랜딩 · 홈페이지 · 앱, 그리고 AI가 바꾼 작업 기간</div><div class="time">약 14분</div>
+<div class="bb r" style="left:1360px;top:150px;width:420px;height:210px;background:var(--peach);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="toc"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></div>
+</section>
+
+<!-- 10 회사가 처음 생기면 디자이너가 하는 일 -->
+<section class="slide" data-notes="[18:30 – 21:00 · 2분 30초]<br>회사가 새로 생기면 가장 먼저 찾는 것이 로고, 그다음이 명함입니다. 그런데 일은 거기서 끝나지 않고 대봉투·소봉투, 홈페이지, 브로셔로 이어집니다. 제가 맡았던 곳에서는 탱크로리 차량에 붙이는 시트지, 쇼핑백도 만들었고, 회사 안에서 쓰는 ERP와 사내봇 같은 시스템의 화면도 설계했습니다. (ERP·업무 자동화는 백엔드 개발자가 PM을 하고, 저는 UI/UX 설계로 참여했다고 정확히 말하기)<br>&quot;여러분이 배우는 디자인이 로고와 포스터에서 끝나지 않고 이렇게 넓다&quot;는 것을 보여 주는 장면입니다.">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>회사가 처음 생기면 디자이너가 하는 일</h2>
+<p class="lead">신규 기업의 브랜딩은 <b>로고에서 시작해 점점 넓어집니다.</b></p>
+<div class="draw" style="left:96px;right:96px;top:474px;height:4px;background:var(--ink)"></div>
+<div style="left:96px;right:96px;top:380px;display:grid;grid-template-columns:repeat(7,1fr);column-gap:20px">
+  <div class="up" style="--d:.15s"><div class="no" style="height:80px;font-size:36px">01</div><i style="display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:2px"></i><b style="display:block;font-size:40px;margin-top:28px;letter-spacing:-.02em">로고</b><p class="d" style="font-size:24px">회사의 얼굴, 모든 것의 시작</p></div>
+  <div class="up" style="--d:.3s"><div class="no" style="height:80px;font-size:36px">02</div><i style="display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:2px"></i><b style="display:block;font-size:40px;margin-top:28px;letter-spacing:-.02em">명함</b><p class="d" style="font-size:24px">직원이 들고 다니는 첫인상</p></div>
+  <div class="up" style="--d:.45s"><div class="no" style="height:80px;font-size:36px">03</div><i style="display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:2px"></i><b style="display:block;font-size:40px;margin-top:28px;letter-spacing:-.02em">대·소봉투</b><p class="d" style="font-size:24px">서류 · 우편물 규격</p></div>
+  <div class="up" style="--d:.6s"><div class="no" style="height:80px;font-size:36px">04</div><i style="display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:2px"></i><b style="display:block;font-size:40px;margin-top:28px;letter-spacing:-.02em">홈페이지</b><p class="d" style="font-size:24px">회사 소개, 때로는 드론 촬영까지</p></div>
+  <div class="up" style="--d:.75s"><div class="no" style="height:80px;font-size:36px">05</div><i style="display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:2px"></i><b style="display:block;font-size:40px;margin-top:28px;letter-spacing:-.02em">브로셔</b><p class="d" style="font-size:24px">영업에 쓰는 회사 소개서</p></div>
+  <div class="up" style="--d:.9s"><div class="no" style="height:80px;font-size:36px">06</div><i style="display:block;width:24px;height:24px;border-radius:50%;background:var(--ink);margin-top:2px"></i><b style="display:block;font-size:40px;margin-top:28px;letter-spacing:-.02em">그 밖의 것</b><p class="d" style="font-size:24px">차량 시트지, 쇼핑백 등</p></div>
+  <div class="up" style="--d:1.05s"><div class="no" style="height:80px;font-size:36px">07</div><i style="display:block;width:24px;height:24px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 10px var(--tint);margin-top:2px"></i><b class="acc" style="display:block;font-size:40px;margin-top:28px;letter-spacing:-.02em">사내 시스템</b><p class="d" style="font-size:24px">ERP·사내봇의 화면 설계</p></div>
+</div>
+<div style="left:0;right:0;top:820px;height:260px;background:var(--band);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 96px;font-size:32px;line-height:1.45;color:var(--sub)">
+  <p><b style="color:var(--ink)">로고, 명함, 홈페이지에서 끝나지 않습니다.</b> 탱크로리 차량에 붙이는 시트지, 쇼핑백, 사내 업무 시스템의 화면까지 &quot;회사가 쓰는 모든 것&quot;이 디자인입니다.</p>
+  <p>한 회사의 브랜드가 만들어지는 과정을 처음부터 끝까지 맡아 본 경험이 팀장으로서 일하는 바탕입니다.</p>
+</div>
+</section>
+
+<!-- 11 브랜딩 ① 세중이에스 -->
+<section class="slide" data-notes="[21:00 – 23:30 · 2분 30초]<br>세중이에스 사례입니다. 로고, 명함, 대봉투·소봉투, 홈페이지, 브로셔까지 한 번에 진행했습니다. 홈페이지에는 드론으로 촬영한 현장 영상을 넣었습니다.<br>(보여 줄 때 강조할 점) 로고는 &quot;예쁘게&quot;가 아니라 이 회사가 하는 일을 한눈에 알려 주는 것이 중요했다는 이야기. <span class='todo'>의뢰받은 배경 / 고객의 요구 한 줄</span><br>※ 이미지는 고객사 공개 가능 여부를 확인한 것만 사용.">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>세중이에스, 한 회사의 브랜드를 통째로</h2>
+<p class="lead"><span class="k" style="font-size:30px;margin-right:16px">브랜딩 ①</span>로고 · 명함 · 대소봉투 · 홈페이지(드론 촬영) · 브로셔</p>
+<div style="left:96px;right:96px;top:350px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:30px;row-gap:24px">
+  <div><div class="ph" style="height:248px">이미지 넣기 · 세중이에스 로고</div><b style="display:block;font-size:30px;margin-top:12px">로고</b></div>
+  <div><div class="ph" style="height:248px">이미지 넣기 · 명함, 대소봉투</div><b style="display:block;font-size:30px;margin-top:12px">명함 · 대소봉투</b></div>
+  <div><div class="ph" style="height:248px">이미지 넣기 · 홈페이지 화면</div><b style="display:block;font-size:30px;margin-top:12px">홈페이지 <span style="font-weight:500;color:var(--sub)">드론 촬영</span></b></div>
+  <div><div class="ph" style="height:248px">이미지 넣기 · 브로셔</div><b style="display:block;font-size:30px;margin-top:12px">브로셔</b></div>
+  <div><div class="ph" style="height:248px">이미지 넣기</div><span class="todo" style="display:inline-block;font-size:24px;margin-top:12px">추가 작업물 · 예: 차량 시트지</span></div>
+  <div><div class="ph" style="height:248px">이미지 넣기</div><span class="todo" style="display:inline-block;font-size:24px;margin-top:12px">추가 작업물</span></div>
+</div>
+<span class="pg">11 / 34</span>
+</section>
+
+<!-- 12 브랜딩 ② NS워터 · 넥스워터 -->
+<section class="slide" data-notes="[23:30 – 25:00 · 1분 30초]<br>같은 업종의 두 회사를 같은 구성으로 작업했지만 결과가 다릅니다. 브랜드마다 고객이 원하는 분위기가 다르기 때문입니다. <span class='todo'>두 브랜드가 어떻게 달랐는지 한 줄</span><br>여기서 다음 파트의 &quot;고객 이야기&quot;로 이어집니다.">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>같은 구성, 다른 브랜드</h2>
+<p class="lead"><span class="k" style="font-size:30px;margin-right:16px">브랜딩 ②</span><b>NS워터 · 넥스워터</b> — 로고 · 명함 · 대소봉투 · 홈페이지</p>
+<div style="left:96px;top:356px;width:150px;font-size:34px;font-weight:800;line-height:1.3">NS<br>워터</div>
+<div style="left:96px;top:676px;width:150px;font-size:34px;font-weight:800;line-height:1.3">넥스<br>워터</div>
+<div style="left:270px;right:96px;top:350px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:24px;row-gap:24px">
+  <div><div class="ph" style="height:240px;font-size:26px">이미지 넣기 · NS워터 로고</div><b style="display:block;font-size:28px;margin-top:10px">로고</b></div>
+  <div><div class="ph" style="height:240px;font-size:26px">이미지 넣기</div><b style="display:block;font-size:28px;margin-top:10px">명함 · 봉투</b></div>
+  <div><div class="ph" style="height:240px;font-size:26px">이미지 넣기</div><b style="display:block;font-size:28px;margin-top:10px">홈페이지</b></div>
+  <div><div class="ph" style="height:240px;font-size:26px">이미지 넣기</div><span class="todo" style="display:inline-block;font-size:22px;margin-top:10px">NS워터 · 추가</span></div>
+  <div><div class="ph" style="height:240px;font-size:26px">이미지 넣기 · 넥스워터 로고</div><b style="display:block;font-size:28px;margin-top:10px">로고</b></div>
+  <div><div class="ph" style="height:240px;font-size:26px">이미지 넣기</div><b style="display:block;font-size:28px;margin-top:10px">명함 · 봉투</b></div>
+  <div><div class="ph" style="height:240px;font-size:26px">이미지 넣기</div><b style="display:block;font-size:28px;margin-top:10px">홈페이지</b></div>
+  <div><div class="ph" style="height:240px;font-size:26px">이미지 넣기</div><span class="todo" style="display:inline-block;font-size:22px;margin-top:10px">넥스워터 · 추가</span></div>
+</div>
+<span class="pg">12 / 34</span>
+</section>
+
+<!-- 13 CBS 전국 8개사 홈페이지 -->
+<section class="slide" data-notes="[25:00 – 27:00 · 2분]<br>CBS 전국 8개사 홈페이지입니다. 한 번에 8개를 만들 때는 규칙이 가장 중요합니다. 공통의 틀을 정하고, 지사마다 색이나 이미지를 바꿔서 같은 브랜드 안에서 서로 다르게 보이게 했습니다.<br><span class='todo'>프로젝트 ②, ③ 이름이 정해지면 입력</span>">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>전국 8개사 홈페이지</h2>
+<div class="up" style="--d:.2s;left:96px;top:290px;font-size:300px;font-weight:800;color:var(--acc);letter-spacing:-.04em;line-height:1">8</div>
+<div style="left:330px;top:340px;font-size:34px;font-weight:800;color:var(--acc)">CBS 전국 지사</div>
+<div style="left:330px;top:396px;font-size:60px;font-weight:800"><span class="hl">개사 홈페이지</span></div>
+<div style="left:96px;top:640px;width:820px">
+  <div class="li" style="padding:16px 0;font-size:28px;font-weight:700;line-height:1.4">전국 8개 회사가 같은 틀 위에서 각자의 모습을 가져야 하는 일</div>
+  <div class="li" style="padding:16px 0;font-size:28px;font-weight:700;line-height:1.4">규칙(디자인 시스템)을 먼저 만들고 개별 사이트로 확장</div>
+  <div class="li" style="padding:16px 0"><span class="todo" style="font-size:24px;justify-self:start">홈페이지 프로젝트 ② — 이름과 한 줄 설명</span></div>
+  <div class="li" style="padding:16px 0"><span class="todo" style="font-size:24px;justify-self:start">홈페이지 프로젝트 ③ — 이름과 한 줄 설명</span></div>
+</div>
+<div class="ph" style="left:1000px;top:290px;width:824px;height:690px">이미지 넣기 · CBS 홈페이지 화면들</div>
+<span class="pg">13 / 34</span>
+</section>
+
+<!-- 14 앱도 만들었습니다 -->
+<section class="slide" data-notes="[27:00 – 29:00 · 2분]<br>앱 세 개입니다. 핑크라이트는 지하철 임산부 좌석 앱이고, 장봄과 모아앱은 AI가 어떻게 발전했는지 보여 주는 사례입니다. 세 앱의 화면 이미지를 <span class='todo'>화면 캡처 넣기</span><br>작업 기간만 말씀드리기 전에 퀴즈를 내겠습니다.">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>앱도 만들었습니다</h2>
+<p class="lead">기획부터 디자인, 출시까지. <b>이 세 앱의 작업 기간이 달랐습니다.</b></p>
+<div style="left:1248px;top:380px;width:576px;height:600px;background:var(--band);border-radius:32px"></div>
+<div style="left:96px;right:96px;top:380px;height:600px;display:grid;grid-template-columns:repeat(3,1fr)">
+  <div style="padding:36px 40px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span class="big">01</span><span class="k" style="margin-top:auto">앱 ①</span><b style="font-size:64px;line-height:1.2">핑크라이트</b><p class="d" style="font-size:30px;margin-top:14px">지하철 임산부 배려석을 위한 앱</p><span class="todo" style="font-size:24px;margin-top:12px;align-self:flex-start">역할 · 출시 여부 · 기간</span></div>
+  <div style="padding:36px 40px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span class="big">02</span><span class="k" style="margin-top:auto">앱 ②</span><b style="font-size:64px;line-height:1.2">장봄</b><p class="d" style="font-size:30px;margin-top:14px">AI 초창기 모델로 작업한 앱</p><span class="todo" style="font-size:24px;margin-top:12px;align-self:flex-start">한 줄 소개 · 역할</span></div>
+  <div style="padding:36px 40px;display:flex;flex-direction:column"><span class="big" style="color:var(--ink)">03</span><span class="k" style="margin-top:auto">앱 ③</span><b style="font-size:64px;line-height:1.2">모아앱</b><p class="d" style="font-size:30px;margin-top:14px;color:var(--ink)">AI 발전과 개발 경험을 바탕으로 작업한 앱</p><span class="todo" style="font-size:24px;margin-top:12px;align-self:flex-start">한 줄 소개 · 역할</span></div>
+</div>
+<span class="pg">14 / 34</span>
+</section>
+
+<!-- 15 퀴즈: 모아앱은 며칠? -->
+<section class="slide" data-notes="[29:00 – 30:00 · 1분]<br>손 들어서 한 명씩 답하게 하고 정답은 다음 장에서. (정답 ④ · 3일)" style="background:var(--tint)">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<div style="left:96px;top:150px;font-size:34px;font-weight:800;color:var(--acc)">QUIZ · 맞혀 보세요</div>
+<div class="bb" style="--d:.1s;left:96px;top:220px;width:1728px;height:400px;background:#fff;padding:64px 84px;display:flex;align-items:center"><div style="font-size:58px;font-weight:800;line-height:1.38;letter-spacing:-.02em">장봄은 AI 초창기 모델로 <span class="acc">1개월</span>이 걸렸습니다.<br>비슷한 일을 AI가 발전한 뒤 만든 모아앱은<br><span class="hl">며칠 만에</span> 완성했을까요?</div></div>
+<div style="left:96px;right:96px;top:730px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:24px">
+  <div class="up" style="--d:.5s;border-top:4px solid var(--ink);padding-top:26px;font-size:60px;font-weight:800"><span class="acc">①</span> 3주</div>
+  <div class="up" style="--d:.6s;border-top:4px solid var(--ink);padding-top:26px;font-size:60px;font-weight:800"><span class="acc">②</span> 10일</div>
+  <div class="up" style="--d:.7s;border-top:4px solid var(--ink);padding-top:26px;font-size:60px;font-weight:800"><span class="acc">③</span> 1주일</div>
+  <div class="up" style="--d:.8s;border-top:4px solid var(--ink);padding-top:26px;font-size:60px;font-weight:800"><span class="acc">④</span> 3일</div>
+</div>
+<div style="left:96px;top:960px;font-size:28px;font-weight:700;color:var(--mute)">손 들어서 답해 주세요. 정답은 다음 장에서</div>
+<span class="pg">15 / 34</span>
+</section>
+
+<!-- 16 정답: 1개월에서 3일로 -->
+<section class="slide" data-notes="[30:00 – 31:00 · 1분]<br>정답은 3일입니다. AI가 발전한 것도 있지만, 앞의 작업에서 어디서 막히는지를 알고 있었기 때문에 AI가 내놓은 결과를 빠르게 판단하고 고칠 수 있었습니다. 즉 경험이 있어야 AI를 잘 쓴다는 이야기입니다. 다음 파트의 기본기 이야기로 연결됩니다.<br>(비교 조건이 다르므로 &quot;단순 비교는 아니다&quot;라는 단서를 한 번 말해도 좋음)">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>정답은 ④, <span class="acc">1개월에서 3일로</span></h2>
+<p class="lead">같은 종류의 앱 작업 기간이 이렇게 달라졌습니다.</p>
+<div style="left:96px;top:400px;width:340px"><b style="font-size:52px">장봄</b><div class="d" style="font-size:26px">AI 초창기 모델로 작업</div></div>
+<div class="draw" style="left:470px;top:400px;width:1354px;height:130px;background:#D3CBC6;border-radius:18px;display:flex;align-items:center;padding-left:40px;font-size:60px;font-weight:800">1개월</div>
+<div style="left:96px;top:600px;width:340px"><b style="font-size:52px" class="acc">모아앱</b><div class="d" style="font-size:26px">AI 발전 + 개발 경험</div></div>
+<div class="draw" style="left:470px;top:600px;width:136px;height:130px;background:var(--acc);border-radius:18px"></div>
+<div class="up" style="--d:.9s;left:640px;top:600px;height:130px;display:flex;align-items:center;font-size:96px;font-weight:800;color:var(--acc);letter-spacing:-.03em">3일</div>
+<div class="foot" style="top:880px;height:200px;font-size:34px">빨라진 이유는 AI만이 아닙니다. 앞선 작업에서 쌓은 <span class="hl">경험</span>이 있었기 때문에 AI가 낸 결과를 빠르게 고르고 고칠 수 있었습니다.</div>
+</section>
+
+<!-- 17 AI가 한 일, 내가 한 일 -->
+<section class="slide" data-notes="[31:00 – 32:00 · 1분 · 두 번째 이야기 정리]<br>(2교시 김나경 디자이너가 공모전 사례로 이 표를 더 자세히 다루므로 여기서는 &quot;현업에서는 이만큼 쓴다&quot;까지만. 만드는 과정은 2교시에 넘기기.)">
+<div class="cmpbg"></div>
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span class="now" data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>AI가 한 일, 그리고 내가 한 일</h2>
+<div class="ch" style="left:96px;top:390px;color:var(--mute)">AI가 해 주는 일</div>
+<div class="cl" style="left:96px;top:460px;width:820px;color:var(--sub)">
+  <div class="li">초안과 시안을 빠르게 여러 개 만든다</div><div class="li">반복되는 코드·변형·합성 작업</div><div class="li">방향을 잡기 위한 아이디어 재료</div>
+</div>
+<div class="ch" style="left:1080px;top:390px;color:var(--peach)">사람이 해야 하는 일</div>
+<div class="cl w" style="left:1080px;right:96px;top:460px">
+  <div class="li">무엇을 만들지 정한다 (고객의 요구 파악)</div><div class="li">여러 결과 중에서 고르고 버린다</div><div class="li">고치고, 책임지고, 설명한다</div><div class="li"><span class="todo" style="background:#fff">본인이 AI 결과를 고쳤던 구체적 사례</span></div>
+</div>
+<div class="foot">현업에서 AI는 일을 대신하는 것이 아니라 속도를 올리는 도구입니다.&nbsp;<span class="hl">방향은 사람이 정합니다.</span></div>
+</section>
+
+<!-- 간지 03 -->
+<section class="slide div" data-notes="[32:00 – 32:30]<br>세 번째 이야기입니다. 도구와 속도는 달라졌어도 디자이너에게 계속 요구되는 것을 말씀드리겠습니다.">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="bigno">03</div><div class="t">AI 시대에도<br>필요한 기본기와 태도</div><div class="s">직무가 바뀌어도 디자이너에게 요구되는 것</div><div class="time">약 14분</div>
+<div class="bb r" style="left:1360px;top:150px;width:420px;height:210px;background:var(--peach);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="toc"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span class="now" data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></div>
+</section>
+
+<!-- 19 줄어든 일, 커진 일 -->
+<section class="slide" data-notes="[32:30 – 36:00 · 3분 30초]<br>입사했을 때와 지금 제 하루를 비교해 보면... <span class='todo'>본인 하루 업무의 변화 — 줄어든 일과 커진 일을 구체적으로</span><br>이 표에서 중요한 것은 오른쪽입니다. 커진 일은 모두 &quot;사람과 이야기하고 판단하는 일&quot;입니다. 그래서 신입에게도 이 능력을 봅니다. (4번째 파트로 연결)">
+<div class="cmpbg"></div>
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span class="now" data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>줄어든 일, 커진 일</h2>
+<p class="lead" style="right:auto;width:880px">AI 때문에 디자이너의 하루가 이렇게 달라졌습니다.</p>
+<div class="ch" style="left:96px;top:390px;color:var(--mute)">줄어든 일</div>
+<div class="cl" style="left:96px;top:450px;width:820px;color:var(--sub)">
+  <div class="li" style="padding:14px 0">시안 여러 개를 손으로 만드는 일</div><div class="li" style="padding:14px 0">반복되는 변형과 합성</div><div class="li" style="padding:14px 0">단순 퍼블리싱·코딩</div><div class="li" style="padding:14px 0"><span class="todo">본인 업무에서 줄어든 것</span></div>
+</div>
+<div class="ch" style="left:1080px;top:390px;color:var(--peach)">커진 일</div>
+<div class="cl w" style="left:1080px;right:96px;top:450px">
+  <div class="li" style="padding:14px 0">무엇을 만들지 정하는 일 (기획)</div><div class="li" style="padding:14px 0">결과물을 고르는 눈</div><div class="li" style="padding:14px 0">고객과의 대화와 요구 파악</div><div class="li" style="padding:14px 0">고치고 설명하는 일</div><div class="li" style="padding:14px 0"><span class="todo" style="background:#fff">본인 업무에서 커진 것</span></div>
+</div>
+<div class="foot" style="font-size:34px">일의 무게가 &quot;만드는 것&quot;에서&nbsp;<span class="hl">&quot;정하고 고르는 것&quot;</span>으로 옮겨 갔습니다.</div>
+</section>
+
+<!-- 20 변하지 않는 기본기 3가지 -->
+<section class="slide" data-notes="[36:00 – 39:00 · 3분]<br>AI가 그림을 대신 그려 주면 기본기가 필요 없을까요? 반대입니다. 결과물이 좋은지 나쁜지 알아보는 눈이 없으면 AI가 만든 것을 그대로 쓰게 됩니다. 그래서 기본기는 만드는 능력이 아니라 판단하는 능력이 됩니다.<br><span class='todo'>본인이 본 신입 중 기본기 때문에 달랐던 사례</span><br>세 번째 소통의 기본기를 다음 장에서 고객 이야기로 풀어 보겠습니다.">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span class="now" data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>AI 시대에도 변하지 않는 기본기 3가지</h2>
+<p class="lead">결과물이 좋은지 나쁜지 알아보려면 기준이 있어야 합니다. <b class="hl">그 기준이 기본기</b>입니다.</p>
+<div style="left:1248px;top:380px;width:576px;height:620px;background:var(--band);border-radius:32px"></div>
+<div style="left:96px;right:96px;top:380px;height:620px;display:grid;grid-template-columns:repeat(3,1fr)">
+  <div style="padding:36px 40px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span class="big">01</span><b style="font-size:60px;line-height:1.2;margin-top:auto">디자인의 기본</b><p class="d" style="font-size:28px;margin-top:14px">타이포그래피, 색, 레이아웃, 여백<br>AI가 만든 결과의 어디가 어색한지 아는 눈</p><span class="todo" style="font-size:22px;margin-top:10px;align-self:flex-start">학생들이 지금 연습할 수 있는 것</span></div>
+  <div style="padding:36px 40px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span class="big">02</span><b style="font-size:60px;line-height:1.2;margin-top:auto">툴의 기본</b><p class="d" style="font-size:28px;margin-top:14px">일러스트·포토샵·피그마 중 하나는 깊게<br>규격(색상 모드, 해상도, 파일 형식)을 아는 것</p><span class="todo" style="font-size:22px;margin-top:10px;align-self:flex-start">현업에서 자주 쓰는 툴</span></div>
+  <div style="padding:36px 40px;display:flex;flex-direction:column"><span class="big" style="color:var(--ink)">03</span><b style="font-size:60px;line-height:1.2;margin-top:auto">소통의 기본</b><p class="d" style="font-size:28px;margin-top:14px;color:var(--ink)">요구사항을 듣고 질문하는 것<br>내 작업을 말로 설명하는 것<br>피드백을 받아서 고치는 것</p></div>
+</div>
+<span class="pg">20 / 34</span>
+</section>
+
+<!-- 21 가장 힘든 고객, 편한 고객 -->
+<section class="slide" data-notes="[39:00 – 43:00 · 4분]<br>디자이너에게 제일 힘든 고객은 어떤 고객일까요? 의외로 &quot;알아서 해 주세요&quot; 하는 고객입니다. 시안을 보여 드리면 마음에 들지 않는다고 하는데 무엇이 안 맞는지 말씀을 안 하세요. 그러면 저는 짐작으로 고쳐서 다시 보내고, 또 어긋나고... 납품이 한없이 길어집니다.<br>반대로 처음에는 까다롭다고 느꼈던 요구사항이 많은 고객이 실제로는 일하기 편합니다. 원하는 것이 분명하니 시안 폭을 좁힐 수 있고 수정 사항도 정확히 말해 줍니다.<br><span class='todo'>본인 고객 에피소드 — 실제 있었던 일</span>">
+<div class="cmpbg" style="top:300px"></div>
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span class="now" data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>가장 힘든 고객, 편한 고객</h2>
+<div class="ch" style="left:96px;top:330px;color:var(--mute)">가장 힘든 고객</div>
+<div style="left:96px;top:386px;width:820px;font-size:46px;font-weight:800">요구사항이 <span class="acc">명확하지 않은</span> 고객</div>
+<div class="cl" style="left:96px;top:480px;width:820px;color:var(--sub)">
+  <div class="li" style="font-size:29px;padding:16px 0">&quot;디자이너 마음대로 해 주세요&quot; 하고는 시안이 마음에 들지 않는다고 한다</div>
+  <div class="li" style="font-size:29px;padding:16px 0">무엇이 마음에 들지 않는지, 어디를 고칠지 말해 주지 않는다</div>
+  <div class="li" style="font-size:29px;padding:16px 0">요구를 파악하지 못해 엉뚱하게 고쳐서 보내게 된다</div>
+  <div class="li" style="font-size:29px;padding:16px 0">결국 납품까지 오래 걸린다</div>
+</div>
+<div class="ch" style="left:1080px;top:330px;color:var(--peach)">편한 고객</div>
+<div style="left:1080px;top:386px;right:96px;font-size:46px;font-weight:800;color:#fff">요구사항이 <span style="color:var(--peach)">명확한</span> 고객</div>
+<div class="cl w" style="left:1080px;right:96px;top:480px">
+  <div class="li" style="font-size:29px;padding:16px 0">처음에는 요구가 많아 까다로워 보인다</div>
+  <div class="li" style="font-size:29px;padding:16px 0">그러나 원하는 것이 분명해서 시안의 폭을 좁힐 수 있다</div>
+  <div class="li" style="font-size:29px;padding:16px 0">시안을 보내면 수정 사항을 명확하게 말해 준다</div>
+  <div class="li" style="font-size:29px;padding:16px 0;color:var(--peach)">실제로는 가장 일하기 좋은 고객</div>
+</div>
+<span class="pg w">21 / 34</span>
+</section>
+
+<!-- 22 결론: 시작하기 전에 대화 -->
+<section class="slide" data-notes="[43:00 – 45:00 · 2분]<br>여기서 얻을 수 있는 결론은 하나입니다. 작업 전에 고객과 대화를 많이 해서 요구를 캐치하는 것. 그러면 디자인 방향을 잡기도 편하고, 실제 작업 기간도 줄고, 고객과의 트러블도 줄어듭니다.<br>(2교시 연결) 이것이 곧 김나경 디자이너가 말할 &quot;기획(서사)&quot;과 같은 이야기입니다. 만들기 전에 정하는 일." style="background:var(--deep);color:#fff">
+<nav class="nav w"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span class="now" data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div style="left:0;right:0;top:170px;text-align:center;font-size:40px;font-weight:800;color:var(--peach)">그래서, 결론</div>
+<div class="up" style="--d:.3s;left:0;right:0;top:260px;text-align:center;font-size:84px;font-weight:800;letter-spacing:-.03em;line-height:1.32">작업을 시작하기 전에<br>고객과 최대한 많이 대화하고<br><span style="color:var(--peach)">요구를 정확히 잡은 뒤 시작하세요</span></div>
+<div style="left:96px;right:96px;top:690px;border-top:2px solid rgba(255,255,255,.25);padding-top:34px;display:flex;justify-content:center;gap:36px;font-size:38px;font-weight:800">
+  <span>방향 잡기가 쉬워지고</span><span style="color:var(--peach)">·</span><span>작업 기간이 줄어들고</span><span style="color:var(--peach)">·</span><span>트러블이 줄어듭니다</span>
+</div>
+<div style="left:0;right:0;top:860px;text-align:center;font-size:32px;line-height:1.55;color:#CDBFB9">한 번 감정이 상한 고객은 시안을 수정하는 과정에서도 서로 불편해집니다.<br>디자이너도 사람이니까요.</div>
+</section>
+
+<!-- 23 퀴즈: 가장 좋은 고객 -->
+<section class="slide" data-notes="[45:00 – 46:00 · 1분]<br>유머 마무리. 정답은 ③. &quot;작업자와 클라이언트의 취향이 맞아서 디자이너가 해 주는 대로 다 좋다고 해 주는 고객^^&quot;<br>웃음 후 &quot;그런 고객은 거의 없으니 대화가 필요합니다&quot;로 정리하고 4번째 파트로." style="background:var(--tint)">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span class="now" data-go="18">03 기본기와 태도</span><span data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<div style="left:96px;top:150px;font-size:34px;font-weight:800;color:var(--acc)">QUIZ · 그러면…</div>
+<div class="bb" style="--d:.1s;left:96px;top:220px;width:1728px;height:360px;background:#fff;padding:64px 84px;display:flex;align-items:center"><div style="font-size:72px;font-weight:800;line-height:1.35;letter-spacing:-.02em">그러면 디자이너 입장에서<br><span class="hl">가장 좋은 고객</span>은 어떤 고객일까요?</div></div>
+<div style="left:96px;right:96px;top:690px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:30px">
+  <div class="up" style="--d:.5s;border-top:4px solid var(--ink);padding-top:22px;font-size:38px;font-weight:800;line-height:1.35"><span class="acc" style="font-size:52px;display:block">①</span>예산이 아주 많은 고객</div>
+  <div class="up" style="--d:.6s;border-top:4px solid var(--ink);padding-top:22px;font-size:38px;font-weight:800;line-height:1.35"><span class="acc" style="font-size:52px;display:block">②</span>요구사항이 명확한 고객</div>
+  <div class="up" style="--d:.7s;border-top:4px solid var(--ink);padding-top:22px;font-size:38px;font-weight:800;line-height:1.35"><span class="acc" style="font-size:52px;display:block">③</span>해 주는 대로 다 좋다고 해 주는 고객</div>
+  <div class="up" style="--d:.8s;border-top:4px solid var(--ink);padding-top:22px;font-size:38px;font-weight:800;line-height:1.35"><span class="acc" style="font-size:52px;display:block">④</span>수정 요청을 한 번도 안 하는 고객</div>
+</div>
+<div style="left:96px;top:980px;font-size:28px;font-weight:700;color:var(--mute)">(웃으면서) 정답은 하나입니다.</div>
+<span class="pg">23 / 34</span>
+</section>
+
+<!-- 간지 04 -->
+<section class="slide div" data-notes="[46:00 – 46:30]<br>오늘 가장 말씀드리고 싶었던 부분입니다. 24년 동안 팀원을 뽑고 함께 일해 본 팀장으로서의 이야기입니다.">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="bigno">04</div><div class="t">함께 일하고 싶은<br>신입 디자이너</div><div class="s">팀장이 신입을 볼 때 보는 것</div><div class="time">약 10분</div>
+<div class="bb r" style="left:1360px;top:150px;width:420px;height:210px;background:var(--peach);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="toc"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span class="now" data-go="24">04 함께 일할 신입</span></div>
+</section>
+
+<!-- 25 팀장이 신입에게서 보는 것 -->
+<section class="slide" data-notes="[46:30 – 50:30 · 4분]<br>(발표 전에 이 4가지를 팀장님 기준으로 확정하거나 바꾸기.)<br>저는 신입에게 화려한 포트폴리오보다 &quot;같이 일할 수 있는 사람인가&quot;를 봅니다. 질문하는 사람, 피드백을 받는 사람, 자기 작업을 설명하는 사람. 이 세 가지는 오늘 앞에서 이야기한 고객과의 일과 모두 이어져 있습니다.<br><span class='todo'>실제 채용·면접에서 기억에 남는 신입 사례 — 사람이 특정되지 않게</span>">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span class="now" data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>팀장이 신입에게서 보는 것</h2>
+<p class="lead"><span class="todo" style="font-size:28px">팀장님이 확정할 부분 — 아래는 오늘 내용에서 정리한 초안</span></p>
+<div style="left:96px;right:96px;top:380px">
+  <div class="li" style="grid-template-columns:110px 600px 1fr;height:140px"><span class="no">01</span><b style="font-size:52px">기본기가 있는 사람</b><div class="d" style="margin:0;font-size:28px">색, 타이포, 레이아웃을 알고 AI 결과도 평가할 수 있다<br><span class="todo" style="font-size:22px">구체적으로 보는 것</span></div></div>
+  <div class="li" style="grid-template-columns:110px 600px 1fr;height:140px"><span class="no">02</span><b style="font-size:52px">질문하는 사람</b><div class="d" style="margin:0;font-size:28px">요구를 파악하려고 먼저 묻는다<br>모르는 것을 모른다고 말한다</div></div>
+  <div class="li" style="grid-template-columns:110px 600px 1fr;height:140px"><span class="no">03</span><b style="font-size:52px">고치는 사람</b><div class="d" style="margin:0;font-size:28px">피드백을 받고 수정에 열려 있다<br>고치는 이유를 설명한다</div></div>
+  <div class="li band" style="grid-template-columns:110px 600px 1fr;height:140px"><span class="no">04</span><b style="font-size:52px">설명하는 사람</b><div class="d" style="margin:0;font-size:28px;color:var(--ink)">왜 이렇게 만들었는지 말할 수 있다<br><span class="todo" style="font-size:22px">포트폴리오·면접에서 확인하는 방법</span></div></div>
+</div>
+<span class="pg">25 / 34</span>
+</section>
+
+<!-- 26 취업은 어디서 알아볼까 -->
+<section class="slide" data-notes="[50:30 – 52:00 · 1분 30초]<br>&quot;자세한 방법은 학교 선생님이 더 잘 아십니다. 저는 그 이력서가 회사에 도착한 다음의 이야기를 하겠습니다.&quot;<br>(취업 경로를 길게 설명하지 않고 한 장으로 지나가기.)<br><span class='todo'>선택: 부산 지역에서 디자이너를 구할 때 실제로 보는 구인 경로가 있으면 한 줄</span>">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span class="now" data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>취업은 어디서 알아볼까</h2>
+<p class="lead">길은 네 가지. 그중 <b>마지막은 여러분이 직접 만드는 길</b>입니다.</p>
+<div style="left:1392px;top:380px;width:432px;height:600px;background:var(--band);border-radius:32px"></div>
+<div style="left:96px;right:96px;top:380px;height:600px;display:grid;grid-template-columns:repeat(4,1fr)">
+  <div style="padding:36px 34px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span class="big">01</span><b style="font-size:72px;line-height:1.2;margin-top:auto">학교</b><p class="d" style="font-size:32px;margin-top:14px">취업지원부<br>현장실습</p></div>
+  <div style="padding:36px 34px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span class="big">02</span><b style="font-size:72px;line-height:1.2;margin-top:auto">공공</b><p class="d" style="font-size:32px;margin-top:14px">고졸 채용 박람회<br>고졸 취업 포털</p></div>
+  <div style="padding:36px 34px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span class="big">03</span><b style="font-size:72px;line-height:1.2;margin-top:auto">업계</b><p class="d" style="font-size:32px;margin-top:14px">디자인 구인 사이트<br>일반 채용 사이트</p></div>
+  <div style="padding:36px 30px 36px 34px;display:flex;flex-direction:column"><span class="big" style="color:var(--ink)">04</span><b style="font-size:72px;line-height:1.2;margin-top:auto">나 자신</b><p class="d" style="font-size:32px;margin-top:14px;color:var(--ink)">포트폴리오<br>공모전</p></div>
+</div>
+<span class="pg">26 / 34</span>
+</section>
+
+<!-- 27 눈에 들어오는 이력서 -->
+<section class="slide" data-notes="[52:00 – 54:00 · 2분]<br>이력서를 받으면 저는 이 두 가지를 찾습니다. 자격증은 꾸준히 준비해 온 사람이라는 증거이고, 포트폴리오와 공모전 입상은 실제로 할 줄 아는 사람이라는 증거입니다.<br><span class='todo'>기억에 남는 이력서 사례 한 가지 — 사람이 특정되지 않게</span><br>(2교시에서 김나경 디자이너가 포트폴리오 한 장 만드는 법을 다루므로, 여기서는 &quot;뽑는 사람이 무엇을 찾는가&quot;까지만.)">
+<div style="left:960px;top:0;width:960px;height:1080px;background:var(--acc)"></div>
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span class="now" data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<h2>눈에 들어오는<br>이력서</h2>
+<div style="left:1050px;top:150px;width:780px;font-size:36px;font-weight:700;line-height:1.5;color:#fff">이력서는<br><b>두 가지를 증명합니다.</b></div>
+<div class="up" style="--d:.2s;left:96px;top:420px;width:780px">
+  <div style="font-size:150px;font-weight:800;letter-spacing:-.04em;line-height:1.1">성실함</div>
+  <div style="border-top:2px solid var(--line);margin-top:30px;padding-top:26px"><span class="cap">이력서의 항목</span><div style="font-size:48px;font-weight:800;margin-top:6px">각종 자격증</div></div>
+  <p class="d" style="font-size:32px;margin-top:22px">자격증은 <b style="color:var(--ink)">&quot;꾸준히 준비해 온 사람&quot;</b>이라는 증거입니다.</p>
+</div>
+<div class="up" style="--d:.5s;left:1050px;top:420px;width:780px;color:#fff">
+  <div style="font-size:150px;font-weight:800;letter-spacing:-.04em;line-height:1.1;color:var(--peach)">실력</div>
+  <div style="border-top:2px solid rgba(255,255,255,.35);margin-top:30px;padding-top:26px"><span style="font-size:24px;font-weight:700;opacity:.75">이력서의 항목</span><div style="font-size:42px;font-weight:800;margin-top:6px;line-height:1.3">다룰 수 있는 프로그램 · 포트폴리오 · 공모전 입상</div></div>
+  <p style="font-size:32px;margin-top:22px;line-height:1.4;opacity:.92">포트폴리오와 입상 경력은 <b>&quot;실제로 할 줄 아는 사람&quot;</b>이라는 증거입니다.</p>
+</div>
+<span class="pg w">27 / 34</span>
+</section>
+
+<!-- 28 면접에서 보는 것 -->
+<section class="slide" data-notes="[54:00 – 55:30 · 1분 30초]<br>이력서가 실력을 보여준다면 면접은 사람을 보여줍니다. 말투와 자세에서 자신감과 태도가 보이고, 마지막에 뽑히는 사람은 열정이 보이는 사람입니다.<br><span class='todo'>면접에서 열정이 보였던 지원자의 사례 — 구체적으로</span>">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span class="now" data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>면접에서 보는 것</h2>
+<p class="lead">이력서가 실력을 보여준다면, <b>면접은 사람을 보여줍니다.</b></p>
+<div style="left:96px;right:96px;top:420px">
+  <div class="li" style="grid-template-columns:240px 1fr;height:220px;border-top:4px solid var(--ink)"><span class="big">01</span><div><div style="font-size:30px;font-weight:700;color:var(--sub)">말투와 자세에서</div><b style="font-size:76px;line-height:1.25"><span class="hl">자신감과 태도</span>를 봅니다</b></div></div>
+  <div class="li band" style="grid-template-columns:240px 1fr;height:220px"><span class="big">02</span><div><div style="font-size:30px;font-weight:700;color:var(--sub)">마지막에 뽑히는 사람은</div><b style="font-size:76px;line-height:1.25"><span class="acc">열정이 보이는</span> 사람입니다</b></div></div>
+</div>
+<span class="pg">28 / 34</span>
+</section>
+
+<!-- 29 학년별로 지금 할 수 있는 한 가지 -->
+<section class="slide" data-notes="[55:30 – 57:00 · 1분 30초]<br>1학년은 지금 시작할 것, 2학년은 졸업 전에 정리할 것입니다. 구체적인 로드맵 자료는 2교시 때 김나경 디자이너가 나눠 줍니다.">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span class="now" data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>학년별로 지금 할 수 있는 한 가지</h2>
+<div style="left:990px;top:300px;width:834px;height:700px;background:var(--band);border-radius:32px"></div>
+<div class="up" style="--d:.2s;left:96px;top:300px;width:820px;height:700px;border-top:4px solid var(--ink);padding-top:40px">
+  <div class="big" style="font-size:110px">1학년</div>
+  <b style="display:block;font-size:56px;margin-top:20px">모으고, 남기고, 깊게</b>
+  <div style="margin-top:30px">
+    <div class="li" style="padding:18px 0;font-size:32px;font-weight:700;color:var(--sub)">좋은 디자인을 매주 1개 모으고 이유를 적기</div>
+    <div class="li" style="padding:18px 0;font-size:32px;font-weight:700;color:var(--sub)">수업 과제의 원본과 과정 파일 버리지 않기</div>
+    <div class="li" style="padding:18px 0;font-size:32px;font-weight:700;color:var(--sub)">툴 1개를 깊게 익히기</div>
+  </div>
+</div>
+<div class="up" style="--d:.45s;left:1040px;top:340px;width:740px">
+  <div class="big" style="font-size:110px;color:var(--ink)">2학년</div>
+  <b style="display:block;font-size:56px;margin-top:20px">정리하고, <span class="acc">내보내기</span></b>
+  <div style="margin-top:30px">
+    <div class="li" style="padding:18px 0;font-size:32px;font-weight:700;border-color:rgba(0,0,0,.12)">가진 작품 3개에 &quot;왜 이렇게 만들었나&quot;를 붙여 정리</div>
+    <div class="li" style="padding:18px 0;font-size:32px;font-weight:700;border-color:rgba(0,0,0,.12)">자격증 1개 준비, 공모전 요강 읽어 보기</div>
+    <div class="li" style="padding:18px 0;font-size:32px;font-weight:700;border-color:rgba(0,0,0,.12)">내 작업을 1분 안에 설명해 보기</div>
+  </div>
+</div>
+<span class="pg">29 / 34</span>
+</section>
+
+<!-- 30 오늘 이야기를 세 줄로 -->
+<section class="slide" data-notes="[57:00 – 58:00 · 1분]<br>오늘 이야기를 세 줄로 정리합니다. 질문은 마지막 시간에 모아서 받겠습니다.">
+<nav class="nav"><span data-go="4">01 달라진 현장</span><span data-go="9">02 현업에서 만든 것</span><span data-go="18">03 기본기와 태도</span><span class="now" data-go="24">04 함께 일할 신입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2>오늘 이야기를 세 줄로</h2>
+<div style="left:96px;right:96px;top:330px">
+  <div class="li" style="grid-template-columns:240px 1fr;height:200px;border-top:4px solid var(--ink)"><span class="big">01</span><div><div class="k" style="font-size:32px">도구는 바뀌어도</div><b style="font-size:50px;line-height:1.3">디자이너의 일은 고객의 문제를 해결하는 것</b></div></div>
+  <div class="li" style="grid-template-columns:240px 1fr;height:200px"><span class="big">02</span><div><div class="k" style="font-size:32px">AI 시대에는</div><b style="font-size:50px;line-height:1.3">만드는 것보다 정하고, 고르고, 설명하는 일이 커진다</b></div></div>
+  <div class="li band" style="grid-template-columns:240px 1fr;height:220px"><span class="big">03</span><div><div class="k" style="font-size:32px">함께 일하고 싶은 신입은</div><b style="font-size:50px;line-height:1.3">기본기가 있고, 질문하고, 고치고, 설명하는 사람</b></div></div>
+</div>
+<span class="pg">30 / 34</span>
+</section>
+
+<!-- 31 면접에서 항상 하는 질문 -->
+<section class="slide" data-notes="[58:00 – 59:00 · 1분]<br>(질문만 먼저 띄우고 학생 두세 명에게 직접 답하게 한다. 다음 장은 아직 넘기지 않기.)<br>제가 면접에서 항상 하는 질문입니다. 상사가 하기 싫은 일을 시키면 어떻게 하겠습니까?" style="background:var(--acc);color:#fff">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div style="left:96px;top:120px;font-size:36px;font-weight:800;opacity:.9">제가 면접에서 항상 하는 질문</div>
+<div class="bb" style="--d:.1s;left:96px;top:200px;width:1330px;height:520px;background:#fff;color:var(--ink);padding:70px 84px;display:flex;align-items:center"><div style="font-size:100px;font-weight:800;letter-spacing:-.04em;line-height:1.25">&quot;상사가 하기 싫은 일을<br>시키면 <span class="acc">어떻게 하겠습니까?</span>&quot;</div></div>
+<div class="bb r" style="--d:.7s;left:1490px;top:330px;width:320px;height:160px;background:var(--peach);color:var(--ink)"><div class="dots s"><i></i><i></i><i></i></div></div>
+<div class="up" style="--d:.9s;left:96px;top:830px;font-size:52px;font-weight:800">손 들어서 <span style="color:var(--peach)">두세 명만</span> 답해 주세요.</div>
+</section>
+
+<!-- 32 정답은 없습니다 -->
+<section class="slide" data-notes="[59:00 – 59:30 · 30초]<br>정답은 없습니다. 대답 속에서 그 사람의 생각과 센스가 보입니다.<br><span class='todo'>기억에 남는 면접 대답 사례 한 가지</span><br>이 장에서 바로 2교시로 연결합니다." style="background:var(--deep);color:#fff">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div style="left:0;right:0;top:200px;text-align:center;font-size:40px;font-weight:800;color:#CDBFB9">&quot;상사가 하기 싫은 일을 시키면?&quot;</div>
+<div class="up" style="--d:.4s;left:0;right:0;top:300px;text-align:center;font-size:200px;font-weight:800;letter-spacing:-.04em;line-height:1.2;color:var(--peach)">정답은 없습니다</div>
+<div style="left:96px;right:96px;top:760px;border-top:2px solid rgba(255,255,255,.25);padding-top:44px;text-align:center;font-size:48px;font-weight:800">대답 속에서 그 사람의 <span style="color:var(--peach)">생각과 센스</span>가 보입니다.</div>
+</section>
+
+<!-- 33 2교시로 이어집니다 -->
+<section class="slide" data-notes="[59:30 – 60:00 · 30초 + 질문 · 시간 되면 늘리기]<br>질문을 받는 시간. <span class='todo'>사전 설문에서 받은 질문이 있으면 먼저</span><br>마무리 멘트: &quot;저는 여기까지입니다. 이어서 2교시에는 3년차 디자이너인 김나경 디자이너가 학생 여러분과 가장 가까운 선배의 시선으로 실제 작업 과정을 보여 드립니다.&quot;">
+<img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<div style="left:104px;top:150px;font-size:36px;font-weight:800;color:var(--acc)">2교시로 이어집니다</div>
+<div style="left:96px;top:230px;font-size:76px;font-weight:800;letter-spacing:-.03em;line-height:1.35">오늘 제가 이야기한 <span class="hl">&quot;정하고, 고르고, 설명하는 일&quot;</span>을<br>3년차 디자이너는 <span class="acc">어떻게 했을까요?</span></div>
+<div class="bb r" style="left:1500px;top:470px;width:320px;height:160px;background:var(--peach);color:var(--ink)"><div class="dots s"><i></i><i></i><i></i></div></div>
+<div style="left:96px;right:96px;top:700px;border-top:2px solid var(--line);padding-top:44px;display:flex;align-items:center;gap:40px">
+  <img src="assets/강사-kim-nakyung.jpg" alt="" style="width:190px;height:190px;border-radius:50%;object-fit:cover;flex:none">
+  <div><div class="k" style="font-size:30px">2교시 · 김나경 디자이너</div><b style="display:block;font-size:52px;margin-top:6px">현업 실무 과정과 AI 디자인, 포트폴리오</b><div class="d" style="font-size:30px;margin-top:8px">공모전 당선 사례로, 만들기 전의 기획(서사)이 왜 중요한지 보여 줍니다.</div></div>
+</div>
+<span class="pg">33 / 34</span>
+</section>
+
+<!-- 34 감사합니다 -->
+<section class="slide" data-notes="[마지막 장]<br>질문 받기. 사전 설문 질문이 있다면 먼저." style="background:var(--acc);color:#fff">
+<img src="assets/로고-woori-white.png" alt="우리기획" style="left:96px;top:56px;height:76px">
+<div style="right:-220px;top:-260px;width:820px;height:820px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+<div class="bb" style="--d:.1s;left:96px;top:200px;width:1100px;height:440px;background:#fff;color:var(--ink);padding:70px 84px;display:flex;align-items:center"><div style="font-size:170px;font-weight:800;letter-spacing:-.04em;line-height:1.1">감사합니다</div></div>
+<div class="bb r" style="--d:.7s;left:1400px;top:300px;width:380px;height:190px;background:var(--peach);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="up" style="--d:.9s;left:96px;top:730px;font-size:52px;font-weight:800">질문은 지금 받겠습니다.</div>
+<div style="left:96px;top:820px;font-size:30px;font-weight:700"><span class="todo" style="background:#fff;font-size:26px">연락처 · 이메일 — 공개해도 되는 것만</span></div>
+<div style="left:96px;right:96px;top:968px;border-top:2px solid rgba(255,255,255,.35);padding-top:22px;font-size:30px;font-weight:700;opacity:.9">서승미 팀장 · 우리기획 디자인팀 · 1교시</div>
+</section>
+
+</div><div id="notes"></div><div id="bar"></div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')), notes=document.getElementById('notes'), bar=document.getElementById('bar');
+  var i=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1),10)||1)-1)), grid=false;
+  function fit(){ if(grid) return; var s=Math.min(innerWidth/1920,innerHeight/1080); slides.forEach(function(el){el.style.transform='scale('+s+')';}); }
+  function show(n){ i=Math.max(0,Math.min(slides.length-1,n)); slides.forEach(function(el,k){el.classList.toggle('on',k===i);});
+    notes.innerHTML='<b>발표자 노트 · '+(i+1)+' / '+slides.length+'</b>'+(slides[i].getAttribute('data-notes')||'');
+    bar.textContent=(i+1)+' / '+slides.length+'   N 노트 · F 전체화면 · G 전체 보기'; history.replaceState(null,'','#'+(i+1)); }
+  function toggleGrid(){ grid=!grid; document.body.classList.toggle('grid',grid);
+    if(grid){ slides.forEach(function(el){ var w=document.createElement('div'); w.className='gcell'; el.parentNode.insertBefore(w,el); w.appendChild(el);
+      var s=w.clientWidth/1920; el.style.transform='scale('+s+')'; el.style.transformOrigin='0 0'; }); }
+    else { slides.forEach(function(el){ var w=el.parentNode; w.parentNode.insertBefore(el,w); w.remove(); el.style.transformOrigin='center center'; }); fit(); show(i); } }
+  addEventListener('resize',function(){ if(grid){ slides.forEach(function(el){ el.style.transform='scale('+(el.parentNode.clientWidth/1920)+')'; }); } else fit(); });
+  addEventListener('keydown',function(e){ var k=e.key;
+    if(grid && k!=='g' && k!=='G' && k!=='Escape') return;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();show(i+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();show(i-1);}
+    else if(k==='Home')show(0); else if(k==='End')show(slides.length-1);
+    else if(k==='n'||k==='N')notes.classList.toggle('on');
+    else if(k==='f'||k==='F'){ if(!document.fullscreenElement)document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+    else if(k==='g'||k==='G'||(k==='Escape'&&grid))toggleGrid(); });
+  document.getElementById('stage').addEventListener('click',function(e){
+    if(grid){ var s=e.target.closest('.slide'); if(s){ var n=slides.indexOf(s); toggleGrid(); show(n);} return; }
+    var g=e.target.closest('[data-go]'); if(g){ show(+g.getAttribute('data-go')-1); return; }
+    if(e.clientX<innerWidth/3) show(i-1); else show(i+1); });
+  if(/[?&]still/.test(location.search)) document.body.classList.add("still");
+  fit(); show(i);
+})();
+</script></body></html>
