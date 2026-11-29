@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 시대, 디자이너는 어떻게 먹고살까?</title>
+<style>
+@font-face{font-family:Pretendard;font-weight:500;src:url(assets/fonts/Pretendard-Medium.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:700;src:url(assets/fonts/Pretendard-Bold.woff2) format('woff2')}
+@font-face{font-family:Pretendard;font-weight:800;src:url(assets/fonts/Pretendard-ExtraBold.woff2) format('woff2')}
+:root{--blue:#0066FF;--navy:#0E1B3D;--ink:#15171C;--bg:#F8F6F1;--yellow:#FFD95A;--tint:#DCE8FF;--sub:#555B66;--mute:#9A9FA8;--line:#D9D6CE;--red:#FF5A4D}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1b1c1f;overflow:hidden}
+body{font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-weight:500;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;color:var(--ink)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+
+/* ── 슬라이드 공통 (1920×1080, 요소는 좌표로 배치) ── */
+.slide{position:absolute;width:1920px;height:1080px;transform-origin:center center;display:none;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--bg)}
+.slide.on{display:block}
+.slide>*{position:absolute}
+.slide img{display:block}
+.ic{width:1em;height:1em;flex:none}
+.hl{background:linear-gradient(transparent 55%,var(--yellow) 55%);padding:0 6px}
+.blue{color:var(--blue)}
+b{font-weight:800}
+
+/* 위쪽: 진행 표시(글자) + 로고, 아래: 쪽 번호 */
+.nav{left:96px;top:52px;display:flex;gap:34px;font-size:24px;font-weight:700;color:var(--mute)}
+.nav span{position:relative;cursor:pointer;transition:color .15s}
+.nav span:hover{color:var(--blue)}.nav.w span:hover{color:#fff}
+.nav .now{color:var(--blue);font-weight:800}
+.nav .now::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:4px;border-radius:2px;background:var(--blue);transform-origin:left}
+.nav.w{color:rgba(255,255,255,.55)}.nav.w .now{color:#fff}.nav.w .now::after{background:var(--yellow)}
+.logo{right:96px;top:40px;height:60px}
+.pg{right:96px;bottom:34px;font-size:22px;font-weight:700;color:var(--mute)}
+
+h2{font-size:80px;font-weight:800;letter-spacing:-.03em;line-height:1.18}
+.lead{font-size:34px;line-height:1.5;color:var(--sub)}
+.lead b{color:var(--ink)}
+
+/* 말풍선 모티프 */
+.bb{border-radius:70px}
+.bb::after{content:"";position:absolute;width:70px;height:70px;background:inherit;bottom:-22px;left:90px;transform:skewX(-28deg);border-radius:0 0 22px 0}
+.bb.r::after{left:auto;right:90px;transform:skewX(28deg);border-radius:0 0 0 22px}
+.bb.c::after{width:44px;height:44px;bottom:-14px;left:60px;z-index:-1}.bb.c.r::after{left:auto;right:60px}
+.dots{display:flex;gap:22px;align-items:center;justify-content:center;height:100%}
+.dots i{width:34px;height:34px;border-radius:50%;background:currentColor}
+.dots.s i{width:26px;height:26px}
+
+/* 목록: 카드 없이 번호와 선으로 */
+.li{display:grid;align-items:center;border-top:2px solid var(--line)}
+.li:last-child{border-bottom:2px solid var(--line)}
+.no{font-size:44px;font-weight:800;color:var(--blue)}
+.k{font-size:28px;font-weight:800;color:var(--blue)}
+.v{font-size:50px;font-weight:800;line-height:1.25}
+.d{font-size:30px;color:var(--sub);line-height:1.4;margin-top:4px}
+.cap{font-size:24px;font-weight:700;color:var(--mute)}
+.band{background:var(--yellow);border-top:0!important;border-bottom:0!important;border-radius:24px;margin:0 -30px;padding-left:30px;padding-right:30px}
+.mk{width:54px;height:54px;border-radius:50%;background:var(--red);color:#fff;font-size:28px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+/* 간지 */
+.div{background:var(--blue);color:#fff}
+.div .big{left:60px;top:70px;font-size:620px;font-weight:800;letter-spacing:-.05em;line-height:1;color:rgba(255,255,255,.13)}
+.div .t{left:96px;top:410px;font-size:190px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.div .s{left:104px;top:676px;font-size:50px;font-weight:700}
+.div .toc{left:96px;right:96px;top:900px;border-top:2px solid rgba(255,255,255,.35);padding-top:30px;display:grid;grid-template-columns:repeat(4,1fr);font-size:32px;font-weight:700;color:rgba(255,255,255,.55)}
+.div .toc span{cursor:pointer;transition:color .15s}.div .toc span:hover{color:#fff}
+.div .toc .now{color:var(--yellow);font-weight:800}
+
+/* ── 움직임: 장이 열릴 때 한 번, 말풍선 점은 계속 ── */
+@keyframes pop{from{opacity:0;transform:scale(.55)}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes slidein{from{opacity:0;transform:translateX(-60px)}}
+@keyframes swout{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-50px)}}
+@keyframes swin{from{opacity:0;transform:translateY(50px)}}
+.sw{position:relative;display:inline-block}.sw .a{position:absolute;left:0;top:0;opacity:0}
+.div .t .sw .b{color:var(--yellow)}
+.slide.on .sw .a{animation:swout .45s ease-in 1.6s backwards}
+.slide.on .sw .b{animation:swin .55s cubic-bezier(.2,1.5,.4,1) 1.9s backwards}
+@keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-12px);opacity:1}}
+.bb{transform-origin:15% 100%;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}.bb.r{transform-origin:85% 100%}
+.bb:hover{transform:scale(1.05) rotate(-1.5deg)}
+.slide.on .bb{animation:pop .55s cubic-bezier(.2,1.5,.4,1) var(--d,.2s) backwards}
+.dots i{animation:dot 1.3s infinite}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}
+.bb:hover .dots i{animation-duration:.6s}
+.slide.on .nav .now::after{animation:grow .5s ease-out .25s backwards}
+.slide.on .draw{transform-origin:left;animation:grow .9s ease-out .1s backwards}
+.slide.on .up{animation:up .5s ease-out var(--d,.2s) backwards}
+.slide.on .li{animation:up .45s ease-out backwards}
+.slide.on .li:nth-child(1){animation-delay:.15s}.slide.on .li:nth-child(2){animation-delay:.25s}.slide.on .li:nth-child(3){animation-delay:.35s}.slide.on .li:nth-child(4){animation-delay:.45s}.slide.on .li:nth-child(5){animation-delay:.55s}
+.slide.on.div .big{animation:slidein .7s ease-out backwards}
+.slide.on.div .t{animation:up .6s ease-out .25s backwards}
+.slide.on.div .s{animation:up .6s ease-out .45s backwards}
+.slide.on.div .toc{animation:up .6s ease-out .65s backwards}
+body.grid .slide *,body.grid .slide *::after,body.still .slide *,body.still .slide *::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){.slide *,.slide *::after{animation:none!important}}
+@media print{.slide *,.slide *::after{animation:none!important}}
+@media print{html,body{background:#fff;overflow:visible}#stage{position:static;display:block}#notes,#bar{display:none!important}
+  .slide{display:block!important;position:relative;transform:none!important;box-shadow:none;page-break-after:always}
+  @page{size:1920px 1080px;margin:0}}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(20,21,24,.94);color:#e8e8ea;font-size:18px;line-height:1.65;padding:18px 28px 22px;display:none;white-space:pre-wrap;z-index:5}
+#notes.on{display:block}
+#notes b{color:#8fb6ff;display:block;margin-bottom:6px;font-size:14px;letter-spacing:.02em}
+#bar{position:fixed;right:16px;bottom:12px;color:rgba(255,255,255,.55);font-size:13px;z-index:6;user-select:none}
+body.grid{overflow:auto}
+body.grid #stage{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:16px}
+body.grid .slide{display:block;position:relative;cursor:pointer;box-shadow:none}
+body.grid .gcell{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000}
+</style></head>
+<body><div id="stage">
+
+<!-- 01 표지 -->
+<section class="slide" data-notes="1교시에 팀장님이 디자인 현장이 어떻게 달라졌는지, 어떤 신입과 일하고 싶은지 말씀해 주셨죠.<br>저는 그 현장에서 3년째 일하고 있는 사람입니다. 실제로 어떻게 일하고, 어떻게 준비했는지 말씀드릴게요." style="background:var(--blue);color:#fff">
+<img src="assets/로고-woori-white.png" alt="우리기획" style="left:96px;top:56px;height:76px">
+<div style="right:-220px;top:-260px;width:820px;height:820px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+<div class="bb" style="--d:.1s;left:96px;top:186px;width:1190px;height:620px;background:#fff;color:var(--ink);padding:60px 84px">
+  <div style="font-size:34px;font-weight:800;color:var(--blue)">2교시 · 디자인 실무와 AI 디자인, 포트폴리오</div>
+  <div style="font-size:136px;font-weight:800;letter-spacing:-.04em;line-height:1.16;margin-top:16px">AI 시대,<br>디자이너는<br><span class="blue">어떻게 먹고살까?</span></div>
+</div>
+<div class="bb r" style="--d:.7s;left:1400px;top:330px;width:380px;height:190px;background:var(--yellow);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="bb" style="--d:1.1s;left:1470px;top:610px;width:300px;height:150px;background:rgba(255,255,255,.2);color:#fff"><div class="dots s"><i></i><i></i><i></i></div></div>
+<div style="left:96px;top:868px;font-size:46px;font-weight:700">AI에게 시키기 전에, 디자이너가 먼저 하는 일</div>
+<div style="left:96px;top:952px;font-size:30px;font-weight:700;opacity:.85">김나경 선임 · 우리기획 디자인팀</div>
+</section>
+
+<!-- 02 비전공자 디자이너의 3년 -->
+<section class="slide" data-notes="안녕하세요, 우리기획 디자인팀 김나경입니다. 3년 전 저한테 누가 해 줬으면 했던 이야기를 오늘 하려고 합니다.<br>저는 경영학과를 나와 디자인 전공이 아니어서, 학원에서 기본기부터 익히고 여러분이 준비하는 자격증을 땄습니다.<br>그 기본기에 AI를 더해서 만든 것이 경조비서 앱과 올해 경남 부문에 당선된 노스페이스 티셔츠 공모전입니다.<br>3년 전에는 목업까지 전부 손으로 했어요. 지금 잘 못해도 됩니다. 저도 이 실력으로 시작했어요.">
+<div style="left:0;top:0;width:640px;height:1080px;background:var(--tint)"></div>
+<nav class="nav"><span class="now">도입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<img src="assets/강사-kim-nakyung.jpg" alt="" style="left:160px;top:230px;width:320px;height:320px;border-radius:50%;object-fit:cover;border:10px solid #fff">
+<div style="left:0;top:596px;width:640px;text-align:center;font-size:84px;font-weight:800;letter-spacing:-.02em">김나경 <span style="font-size:52px">선임</span></div>
+<div style="left:0;top:716px;width:640px;text-align:center;font-size:34px;font-weight:700;color:var(--blue);line-height:1.5">우리기획 디자인팀<br>UI/UX 3년차</div>
+<h2 style="left:736px;top:150px">비전공자 디자이너의 3년</h2>
+<p class="lead" style="left:736px;top:262px;width:1088px">기본기 위에 AI를 더해, 한 사람이 할 수 있는 디자인의 범위가 넓어졌습니다.</p>
+<div style="left:736px;right:96px;top:420px">
+  <div class="li" style="grid-template-columns:220px 1fr;height:132px"><span class="k">하는 일</span><div><div class="v" style="font-size:50px">웹 · 앱 · 그래픽 · SNS 콘텐츠 · 인쇄물</div></div></div>
+  <div class="li" style="grid-template-columns:220px 1fr;height:132px"><span class="k">기본기</span><div><div class="v" style="font-size:50px">경영학과 · 디자인 비전공</div></div></div>
+  <div class="li" style="grid-template-columns:220px 1fr auto;height:132px"><span class="k">AI와 만든 것</span><div><div class="v" style="font-size:46px">경조비서 앱 출시 · 공모전 당선</div></div>
+    <div style="display:flex;gap:12px"><span style="width:96px;height:96px;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center"><img src="assets/경조비서-아이콘.png" alt="" style="height:62px"></span><img src="assets/당선작-목업-뒤.png" alt="" style="width:96px;height:96px;object-fit:cover;border-radius:22px"></div></div>
+  <div class="li" style="grid-template-columns:220px 1fr;height:132px"><span class="k">3년 전과 지금</span><div><div class="v" style="font-size:50px">손으로 전부 → <span class="hl">AI를 더해</span></div></div></div>
+</div>
+<span class="pg">2 / 28</span>
+</section>
+
+<!-- 03 같은 주제, 다른 결과 -->
+<section class="slide" data-notes="손들기 하나. AI한테 &quot;해줘&quot;라고 써 본 사람? 저도 매일 씁니다. 오늘은 그 &quot;해줘&quot;에 대한 이야기입니다.<br>왼쪽은 &quot;노스페이스 진주지역 티셔츠 만들어 줘&quot;라고만 한 결과고, 오른쪽은 올해 경남 부문에 당선된 디자인입니다.<br>이 차이는 어디서 왔을까요? 넷 중에 하나, 속으로 골라 보세요.">
+<nav class="nav"><span class="now">도입</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:124px">같은 주제, 다른 결과</h2>
+<img src="assets/해줘-결과-제미나이.png" alt="" style="left:96px;top:262px;width:1000px;height:546px;object-fit:cover;border-radius:28px">
+<div style="left:1126px;top:262px;width:698px;height:546px;border-radius:28px;background:#EFEBE5;overflow:hidden"><img src="assets/당선작-목업-뒤.png" alt="" style="width:100%;height:100%;object-fit:contain"></div>
+<div style="left:96px;top:826px;font-size:30px;font-weight:800">&quot;만들어 줘&quot;의 결과<span style="font-weight:500;color:var(--sub);margin-left:14px">노스페이스 진주지역 티셔츠</span></div>
+<div style="left:1126px;top:826px;font-size:30px;font-weight:800;color:var(--blue)">공모전 당선작<span style="font-weight:500;color:var(--sub);margin-left:14px">경남 부문 당선</span></div>
+<div style="left:96px;right:96px;top:896px;border-top:2px solid var(--line);padding-top:26px;display:flex;align-items:center;gap:44px;font-size:36px;font-weight:800">
+  <span style="color:var(--blue);margin-right:10px">이 차이는 어디서 왔을까</span>
+  <span><span class="blue">①</span> 더 좋은 AI</span><span><span class="blue">②</span> 그림 실력</span><span><span class="blue">③</span> 긴 요청 문장</span><span><span class="blue">④</span> 만들기 전에 정한 것</span>
+</div>
+<span class="pg">3 / 28</span>
+</section>
+
+<!-- 04 차이를 만든 것 -->
+<section class="slide" data-notes="정답은 4번입니다. 둘 다 누구나 쓸 수 있는 AI로 만들었고, 둘 다 그림은 AI가 그렸어요.<br>차이는 &quot;만들어 줘&quot;라고 하기 전에 무엇을 정했느냐에서 났습니다. 오늘은 그 정한 것에 대한 이야기를 해 보려고 합니다.<br>이 네 가지를 순서대로 이야기하고, 지금 어디쯤인지는 화면 위에 계속 표시해 둘게요.">
+<div style="left:0;top:0;width:800px;height:1080px;background:var(--blue)"></div>
+<nav class="nav w" style="font-size:21px;gap:22px"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 ○○ 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<div style="left:96px;top:210px;width:230px;height:230px;border-radius:50%;background:var(--yellow);font-size:160px;font-weight:800;display:flex;align-items:center;justify-content:center">4</div>
+<div style="left:96px;top:486px;font-size:92px;font-weight:800;line-height:1.2;letter-spacing:-.03em;color:#fff">만들기 전에<br>정한 것</div>
+<div style="left:96px;top:760px;width:620px;font-size:32px;line-height:1.55;color:#fff;opacity:.92">차이는 도구가 아니라, 만들기 전에 정한 것에서 왔습니다. 오늘은 <b>그 정한 것</b>에 대한 이야기를 해 보려고 합니다.</div>
+<h2 style="left:896px;top:150px">차이를 만든 것</h2>
+<div style="left:896px;right:96px;top:330px">
+  <div class="li" style="grid-template-columns:110px 440px 1fr;height:150px"><span class="no">01</span><b style="font-size:60px">디자이너의 일</b><span class="d" style="margin:0">디자이너는 회사에서 무슨 일을 하는지</span></div>
+  <div class="li" style="grid-template-columns:110px 440px 1fr;height:150px"><span class="no">02</span><b style="font-size:60px">○○ 정하기</b><span class="d" style="margin:0">만들기 전에 무엇을 정하는지</span></div>
+  <div class="li" style="grid-template-columns:110px 440px 1fr;height:150px"><span class="no">03</span><b style="font-size:60px">AI 활용</b><span class="d" style="margin:0">AI와 어떤 순서로 만드는지</span></div>
+  <div class="li" style="grid-template-columns:110px 440px 1fr;height:150px"><span class="no">04</span><b style="font-size:60px">포트폴리오</b><span class="d" style="margin:0">포트폴리오와 취업·진학에 어떻게 쓰는지</span></div>
+</div>
+<span class="pg">4 / 28</span>
+</section>
+
+<!-- 간지 01 -->
+<section class="slide div" data-notes="(간지) 첫 번째 이야기로 넘어갑니다. 다음 장에서 바로 시작하세요.">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="big">01</div><div class="t">디자이너의 일</div><div class="s">디자이너는 회사에서 무슨 일을 하는지</div>
+<div class="bb r" style="left:1360px;top:300px;width:420px;height:210px;background:var(--yellow);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="toc"><span class="now" data-go="5">01 디자이너의 일</span><span data-go="8">02 ○○ 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></div>
+</section>
+
+<!-- 05 디자인 작업은 이렇게 진행됩니다 -->
+<section class="slide" data-notes="첫 번째, 디자이너가 회사에서 무슨 일을 하는지부터 볼게요. 하루 종일 그림만 그릴 것 같지만, 더 많은 시간을 읽고 묻고 고르는 데 씁니다.<br>굿즈 하나를 만든다고 생각해 보세요. 누가 볼지 생각하고, 뭘 만들지 정하고, 만들어 보고 고치고, 내놓겠죠. 회사 일도 같은 순서입니다.<br>이 네 단계를 기억해 두세요. 오늘 보여 드릴 공모전도, 앱도, 포트폴리오도 이 순서 그대로입니다.">
+<nav class="nav"><span class="now" data-go="5">01 디자이너의 일</span><span data-go="8">02 ○○ 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:150px">디자인 작업은 이렇게 진행됩니다</h2>
+<p class="lead" style="left:96px;top:262px">AI 시대, 디자이너는 툴 작업 시간보다 <b>읽고 · 묻고 · 고르는 시간</b>이 더 깁니다.</p>
+<div class="draw" style="left:96px;right:96px;top:534px;height:4px;background:var(--ink)"></div>
+<div style="left:96px;right:96px;top:400px;display:grid;grid-template-columns:repeat(4,1fr)">
+  <div class="up" style="--d:0.30s"><div class="no" style="height:120px">01</div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--ink)"></i><b style="display:block;font-size:84px;margin-top:36px;letter-spacing:-.02em">의도 파악</b><p class="d" style="font-size:32px;width:360px;margin-top:10px">누가, 무엇을 원하는지 파악한다</p></div>
+  <div class="up" style="--d:0.55s"><div class="no" style="height:120px">02<span style="font-size:26px;font-weight:800;color:var(--ink);background:var(--yellow);padding:8px 20px;border-radius:999px;margin-left:16px;vertical-align:8px">회사에서는 기획</span></div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 10px var(--tint)"></i><b class="blue" style="display:block;font-size:84px;margin-top:36px;letter-spacing:-.02em">○○</b><p class="d" style="font-size:32px;width:360px;margin-top:10px">무엇을 왜 만들지 정한다</p></div>
+  <div class="up" style="--d:0.80s"><div class="no" style="height:120px">03</div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--ink)"></i><b style="display:block;font-size:84px;margin-top:36px;letter-spacing:-.02em">과정</b><p class="d" style="font-size:32px;width:360px;margin-top:10px">만들어 보고, 고른 뒤, 고친다</p></div>
+  <div class="up" style="--d:1.05s"><div class="no" style="height:120px">04</div><i style="display:block;width:28px;height:28px;border-radius:50%;background:var(--ink)"></i><b style="display:block;font-size:84px;margin-top:36px;letter-spacing:-.02em">결과</b><p class="d" style="font-size:32px;width:360px;margin-top:10px">완성본을 정해진 규격으로 넘긴다</p></div>
+</div>
+<p style="left:96px;right:96px;top:876px;font-size:42px;line-height:1.5;color:var(--sub)"><b class="hl" style="color:var(--ink)">무엇을 만들지 정하는 건 어느 단계에서도 나</b>입니다.</p>
+<span class="pg">6 / 28</span>
+</section>
+
+<!-- 06 AI 시대, 디자이너의 일 -->
+<section class="slide" data-notes="&quot;AI 때문에 디자이너 안 뽑는다던데요?&quot; 이 걱정, 저도 했습니다.<br>지금은 AI와 함께 하니 결과물 퀄리티가 높아지고, 할 수 있는 범위도 넓어졌어요.<br>대신 늘어난 일이 있습니다. 직접 확인하고 피드백하기, 무엇을 어떤 순서로 시킬지 정하기, 정보가 맞는지 다시 확인하기, 결과에 책임지기.<br>오늘 이야기는 전부 이 늘어난 일에 대한 겁니다.">
+<div style="left:960px;top:0;width:960px;height:1080px;background:var(--blue)"></div>
+<nav class="nav"><span class="now" data-go="5">01 디자이너의 일</span><span data-go="8">02 ○○ 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<h2 style="left:96px;top:150px">AI 시대,<br>디자이너의 일</h2>
+<div style="left:96px;top:420px;font-size:40px;font-weight:800;color:var(--mute)">예전</div>
+<div style="left:96px;top:496px;width:780px">
+  <div class="li" style="grid-template-columns:1fr;height:128px;align-content:center"><span class="cap">만드는 방식</span><span style="font-size:42px;font-weight:700;color:var(--sub)">기획부터 완성 이미지까지 전부 직접</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:128px;align-content:center"><span class="cap">결과</span><span style="font-size:42px;font-weight:700;color:var(--sub)">시간이 많이 듦</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:128px;align-content:center;border-bottom:0"><span class="cap">할 수 있는 범위</span><span style="font-size:42px;font-weight:700;color:var(--sub)">분야마다 사람이 따로</span></div>
+</div>
+<div style="left:1050px;top:150px;width:780px;font-size:36px;font-weight:700;line-height:1.5;color:#fff">AI가 일을 뺏은 게 아니라,<br>한 사람이 할 수 있는 일을 늘려 줬습니다.</div>
+<div style="left:1050px;top:420px;font-size:40px;font-weight:800;color:var(--yellow)">지금</div>
+<div style="left:1050px;top:496px;width:780px;color:#fff">
+  <div class="li" style="grid-template-columns:1fr;height:128px;align-content:center;border-color:rgba(255,255,255,.35)"><span style="font-size:24px;font-weight:700;opacity:.75">만드는 방식</span><span style="font-size:50px;font-weight:800">AI와 함께</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:128px;align-content:center;border-color:rgba(255,255,255,.35)"><span style="font-size:24px;font-weight:700;opacity:.75">결과</span><span style="font-size:50px;font-weight:800">혼자 할 때보다 퀄리티가 높아짐</span></div>
+  <div class="li" style="grid-template-columns:1fr;height:128px;align-content:center;border-color:rgba(255,255,255,.35);border-bottom:0"><span style="font-size:24px;font-weight:700;opacity:.75">할 수 있는 범위</span><span style="font-size:50px;font-weight:800">웹·앱·인쇄물·SNS 콘텐츠까지</span></div>
+</div>
+<div style="left:0;right:0;top:920px;height:160px;background:var(--yellow);display:flex;align-items:center;padding:0 96px;gap:44px"><span style="font-size:34px;font-weight:800;flex:none">늘어난 일</span><span style="font-size:46px;font-weight:800">확인·피드백 · 시킬 순서 정하기 · 정보 재확인 · 책임</span></div>
+</section>
+
+<!-- 간지 02 -->
+<section class="slide div" data-notes="(간지) 두 번째 이야기로 넘어갑니다. 다음 장에서 바로 시작하세요.">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="big">02</div><div class="t"><span class="sw"><span class="a">○○</span><span class="b">서사</span></span> 정하기</div><div class="s">만들기 전에 무엇을 정하는지</div>
+<div class="bb r" style="left:1360px;top:300px;width:420px;height:210px;background:var(--yellow);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="toc"><span data-go="5">01 디자이너의 일</span><span class="now" data-go="8">02 <span class="sw"><span class="a">○○</span><span class="b">서사</span></span> 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></div>
+</section>
+
+<!-- 07 서사, 만들기 전에 정하는 것 -->
+<section class="slide" data-notes="두 번째 이야기, 만들기 전에 무엇을 정하는지입니다. 귀멸의 칼날에서 최애를 속으로 한 명 골라 보세요. 저는 무이치로입니다.<br>왜 그렇게 됐는지를 알고 나서 최애가 됐어요. 서사가 있다는 건 왜 이렇게 됐는지 이유가 있다는 뜻입니다.<br>디자인도 똑같습니다. 이야기를 지어내라는 게 아니라 이유를 정하라는 거고, 이유를 정한다는 건 이 네 가지를 정하는 겁니다.">
+<div style="left:0;top:0;width:850px;height:1080px;background:var(--tint)"></div>
+<img src="assets/local/귀멸의칼날-무한성편-포스터-한국.jpg" alt="" style="left:104px;top:176px;width:430px;height:640px;object-fit:cover;border-radius:215px 215px 20px 20px">
+<img src="assets/local/무이치로.jpg" alt="" style="left:460px;top:470px;width:300px;height:430px;object-fit:cover;object-position:center top;border-radius:150px 150px 20px 20px;border:10px solid var(--tint)">
+<div style="left:104px;top:1014px;font-size:20px;font-weight:700;color:#7C8AA8">ⓒKoyoharu Gotoge / SHUEISHA, Aniplex, ufotable</div>
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span class="now" data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:946px;top:150px">서사,<br>만들기 전에 정하는 것</h2>
+<p class="lead" style="left:946px;top:366px;width:880px">서사가 있다는 건 <b class="hl">왜 이렇게 됐는지 이유가 있다</b>는 뜻입니다.</p>
+<div style="left:946px;right:96px;top:486px">
+  <div class="li" style="grid-template-columns:120px 330px 1fr;height:118px"><span class="no">01</span><b style="font-size:60px">누구에게</b><span class="d" style="margin:0;font-size:32px">누가 보고, 누가 사는가</span></div>
+  <div class="li" style="grid-template-columns:120px 330px 1fr;height:118px"><span class="no">02</span><b style="font-size:60px">무엇을</b><span class="d" style="margin:0;font-size:32px">여러 후보 중 무엇 하나를</span></div>
+  <div class="li" style="grid-template-columns:120px 330px 1fr;height:118px"><span class="no">03</span><b style="font-size:60px">왜</b><span class="d" style="margin:0;font-size:32px">왜 하필 그것인가</span></div>
+  <div class="li" style="grid-template-columns:120px 330px 1fr;height:118px"><span class="no">04</span><b style="font-size:60px">어떻게</b><span class="d" style="margin:0;font-size:32px">어떤 모습으로 보여 줄까</span></div>
+</div>
+<span class="pg">9 / 28</span>
+</section>
+
+<!-- 08 의도부터 파악하기 -->
+<section class="slide" data-notes="제가 낸 공모전은 노스페이스가 전국 369개 매장마다 그 지역 티셔츠를 하나씩 뽑는 공모전이었고, 자격은 누구나였습니다.<br>이 줄이 제일 중요했습니다. 관광기념품, 캐릭터, 로고는 피하라고 적혀 있어요.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span class="now" data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:176px">의도부터<br>파악하기</h2>
+<p class="lead" style="left:96px;top:400px;width:500px">공모전에서는 <b>요강(모집 안내문)에 의도가 담겨</b> 있습니다. 누가, 무엇을, 어떤 조건으로 원하는지가 다 적혀 있습니다.</p>
+<div class="bb" style="left:96px;top:760px;width:300px;height:150px;background:var(--tint);color:var(--blue)"><div class="dots s"><i></i><i></i><i></i></div></div>
+<div style="left:720px;right:96px;top:190px">
+  <div class="li" style="grid-template-columns:210px 1fr;height:180px;border-top:4px solid var(--ink)"><span class="k">공모전</span><div><div class="v">노스페이스 티셔츠 그래픽</div><div class="d">전국 369개 매장마다 한 점, 선정작은 제작·출시 예정</div></div></div>
+  <div class="li" style="grid-template-columns:210px 1fr;height:160px"><span class="k">응모 자격</span><div class="v">매장 직원 · 고객 <span class="hl">누구나</span></div></div>
+  <div class="li" style="grid-template-columns:210px 1fr;height:180px"><span class="k">주제</span><div><div class="v">우리 지역의 탐험 스토리</div><div class="d">지역의 특성 + 노스페이스다움 (탐험·자연·아웃도어·도전)</div></div></div>
+  <div class="li band" style="grid-template-columns:210px 1fr;height:170px"><span class="k" style="color:var(--ink)">피해야 할 것</span><div class="v">관광기념품 · 캐릭터 · 상업적 로고</div></div>
+</div>
+<span class="pg">10 / 28</span>
+</section>
+
+<!-- 09 심사 기준 100점 -->
+<section class="slide" data-notes="노스페이스다운가 40점, 그 지역다운가 30점, 사고 싶은가 20점, 참신한가 10점. 디자인 공모전인데 참신함이 10점밖에 안 됩니다.<br>위의 두 개를 더하면 70점, 곧 무엇을 왜 골랐느냐에서 70점이 나옵니다.<br>아까 본 네 칸의 무엇을과 왜가 바로 이 70점이에요. 그래서 저는 그림을 만들기 전에 이것부터 정했습니다.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span class="now" data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:150px">심사 기준 100점, 어디서 갈릴까?</h2>
+<p class="lead" style="left:96px;top:262px">디자인은 내 취향이 아니라, <b>심사하는 쪽의 기준</b>에 맞추는 일입니다.</p>
+<div style="left:96px;top:350px;font-size:210px;font-weight:800;color:var(--blue);letter-spacing:-.03em;line-height:1.1">70점</div>
+<div style="left:600px;top:470px;font-size:54px;font-weight:800"><span class="hl">무엇을, 왜 골랐는가</span></div>
+<div style="left:96px;right:96px;top:606px;display:grid;grid-template-columns:40fr 30fr 20fr 10fr;column-gap:8px">
+  <div style="grid-column:1/3;height:22px;border:6px solid var(--blue);border-bottom:0;border-radius:14px 14px 0 0;margin-bottom:10px"></div><div style="grid-column:3/5"></div>
+  <div style="height:200px;background:var(--blue);color:#fff;border-radius:24px 0 0 24px;padding:0 36px;display:flex;flex-direction:column;justify-content:center"><span style="font-size:40px;font-weight:800">노스페이스다움</span><b style="font-size:104px;line-height:1.1">40</b></div>
+  <div style="height:200px;background:#5C9DFF;color:#fff;padding:0 32px;display:flex;flex-direction:column;justify-content:center"><span style="font-size:40px;font-weight:800">우리 지역다움</span><b style="font-size:104px;line-height:1.1">30</b></div>
+  <div style="height:200px;background:#E7E3D9;padding:0 28px;display:flex;flex-direction:column;justify-content:center"><span style="font-size:34px;font-weight:800">사고 싶은 디자인</span><b style="font-size:104px;line-height:1.1">20</b></div>
+  <div style="height:200px;background:#EFECE4;border-radius:0 24px 24px 0;padding:0 22px;display:flex;flex-direction:column;justify-content:center"><span style="font-size:34px;font-weight:800">참신함</span><b style="font-size:104px;line-height:1.1">10</b></div>
+  <p class="d" style="font-size:32px;padding:16px 36px 0">브랜드를 잘 표현했는가</p>
+  <p class="d" style="font-size:32px;padding:16px 32px 0">지역의 특색을 담았는가</p>
+  <p class="d" style="font-size:32px;padding:16px 28px 0">상품으로 사고 싶은가</p>
+  <p class="d" style="font-size:32px;padding:16px 0 0 22px">얼마나 독창적인가</p>
+</div>
+<span class="pg">11 / 28</span>
+</section>
+
+<!-- 10 배경 및 주제 파악 -->
+<section class="slide" data-notes="요즘은 AI로 만들어 내라는 공모전도 많고, 청소년 부문이 있는 것도 있습니다. 여러분이 낼 수 있는 공모전이 늘었어요.<br>제가 받은 주제는 진주였습니다. 바로 &quot;만들어 줘&quot;가 아니라, 점수가 큰 두 가지인 진주와 노스페이스부터 조사했어요.<br>이 조사를 AI와 같이 했습니다. 다만 AI가 알려 준 걸 그대로 믿지 않고 한 번 더 확인했어요. AI도 틀릴 때가 있거든요.<br>AI가 자료는 찾아 줬지만, 그중에 무엇을 쓸지는 알려 주지 않습니다. 그건 제가 골라야 했어요.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span class="now" data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:150px">배경 및 주제 파악</h2>
+<p class="lead" style="left:96px;top:262px">&quot;만들어 줘&quot; 전에 <b class="hl">&quot;알려 줘&quot;부터</b>. AI와 함께 조사하고, 알려 준 내용은 다시 확인합니다.</p>
+<div style="left:96px;right:96px;top:420px;height:4px;background:var(--ink)"></div>
+<div style="left:660px;top:470px;width:2px;height:300px;background:var(--line)"></div>
+<div style="left:1260px;top:470px;width:2px;height:300px;background:var(--line)"></div>
+<div class="up" style="--d:0.2s;left:96px;top:470px;width:540px">
+  <div class="no" style="font-size:40px">01</div>
+  <div class="k" style="font-size:36px;margin-top:10px">요즘 추세</div>
+  <div style="font-size:112px;font-weight:800;letter-spacing:-.04em;line-height:1.3">AI 공모전</div>
+</div>
+<div class="up" style="--d:0.4s;left:710px;top:470px;width:540px">
+  <div class="no" style="font-size:40px">02</div>
+  <div class="k" style="font-size:36px;margin-top:10px">주제 파악</div>
+  <div style="font-size:112px;font-weight:800;letter-spacing:-.04em;line-height:1.3">진주</div>
+</div>
+<div class="up" style="--d:0.6s;left:1310px;top:470px;width:540px">
+  <div class="no" style="font-size:40px">03</div>
+  <div class="k" style="font-size:36px;margin-top:10px">주최 파악</div>
+  <div style="font-size:112px;font-weight:800;letter-spacing:-.04em;line-height:1.3">노스페이스</div>
+</div>
+<span class="pg">12 / 28</span>
+</section>
+
+<section class="slide" data-notes="제 디자인을 처음 보는 사람은 심사하는 노스페이스 사람들이고, 그분들의 기준에 맞춰 정했습니다.<br>진주를 나타내는 명소는 하나가 아니에요. 하나만 크게 그리면 진주의 티셔츠가 안 됩니다.<br>그래서 여러 명소를 콜라주처럼 한 그림에 모았습니다. 한 장만 봐도 진주가 어떤 곳인지 보이게요.">
+<div style="left:1200px;top:0;width:720px;height:1080px;background:var(--tint)"></div>
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span class="now" data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<img src="assets/당선작-그래픽-뒤.jpg" alt="" style="left:1264px;top:160px;width:592px;height:740px;object-fit:cover;border-radius:20px">
+<h2 style="left:96px;top:150px">제 서사 네 가지</h2>
+<p class="lead" style="left:96px;top:262px;width:1010px">그림을 만들어 달라고 하기 전에, <b>이 네 가지가 먼저</b> 있었습니다.</p>
+<div style="left:96px;width:1020px;top:392px">
+  <div class="li" style="grid-template-columns:100px 200px 1fr;height:140px"><span class="no">01</span><span class="k" style="font-size:34px">누구에게</span><div><div class="v" style="font-size:54px">심사하는 노스페이스</div></div></div>
+  <div class="li" style="grid-template-columns:100px 200px 1fr;height:140px"><span class="no">02</span><span class="k" style="font-size:34px">무엇을</span><div><div class="v" style="font-size:54px">진주의 여러 명소</div></div></div>
+  <div class="li" style="grid-template-columns:100px 200px 1fr;height:140px"><span class="no">03</span><span class="k" style="font-size:34px">왜</span><div><div class="v" style="font-size:54px">진주 전체를 한눈에</div></div></div>
+  <div class="li" style="grid-template-columns:100px 200px 1fr;height:140px"><span class="no">04</span><span class="k" style="font-size:34px">어떻게</span><div><div class="v" style="font-size:54px"><span class="hl">명소들을 콜라주처럼</span></div></div></div>
+</div>
+<span class="pg">13 / 28</span>
+</section>
+
+<!-- 간지 03 -->
+<section class="slide div" data-notes="(간지) 세 번째 이야기로 넘어갑니다. 다음 장에서 바로 시작하세요.">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="big">03</div><div class="t">AI + 디자인 = ?</div><div class="s">그래서 AI를 어떻게 써야 할까?</div>
+<div class="bb r" style="left:1360px;top:300px;width:420px;height:210px;background:var(--yellow);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="toc"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></div>
+</section>
+
+<!-- 12 여기까지 실제 디자인 툴 작업 0 -->
+<section class="slide" data-notes="(화면을 띄우고 2초쯤 말없이 두기)<br>요강을 읽고, 진주와 노스페이스를 조사하고, 고르고, 네 가지를 적었어요. AI는 조사할 때 이미 썼지만, &quot;만들어 줘&quot;라고는 아직 한 번도 안 했습니다.<br>이제야 AI한테 만들어 달라고 합니다. 세 번째 이야기, AI와 어떻게 만드는지입니다." style="background:var(--navy);color:#fff">
+<nav class="nav w"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div style="left:0;right:0;top:170px;text-align:center;font-size:60px;font-weight:800">여기까지 실제 디자인 툴 작업</div>
+<div class="up" style="--d:.5s;left:0;right:0;top:230px;text-align:center;font-size:440px;font-weight:800;letter-spacing:-.04em;line-height:1.1;color:var(--yellow)">0</div>
+<div style="left:0;right:0;top:742px;text-align:center;font-size:38px;color:#C5CBDA">지금까지 한 일은 전부 디자인 결과물을 내기 전에 한 일입니다.</div>
+<div style="left:96px;right:96px;top:880px;border-top:2px solid rgba(255,255,255,.25);padding-top:34px;display:flex;justify-content:center;gap:36px;font-size:36px;font-weight:800">
+  <span>요강 읽기</span><span style="color:var(--yellow)">→</span><span>주제·주최 조사</span><span style="color:var(--yellow)">→</span><span>고르고 버리기</span><span style="color:var(--yellow)">→</span><span>서사 네 가지</span>
+</div>
+</section>
+
+<!-- 13 핵심 요소부터, 단계별로 -->
+<section class="slide" data-notes="처음에 이 그림 봤을 때, &quot;이 정도면 괜찮은데?&quot; 하고 생각한 사람? 저도 처음엔 그랬어요.<br>뜯어보면 공모전 목적과 멀고, 티셔츠 퀄리티가 떨어지고, 필요 없는 배경이 화면을 다 차지합니다.<br>저는 티셔츠가 아니라 티셔츠에 들어갈 그래픽부터 만들어 달라고 했습니다. 요청이 길어서가 아니라, 앞에서 정한 네 가지가 들어 있어서 결과가 달라진 겁니다.">
+<div style="left:1000px;top:330px;right:0;bottom:0;background:var(--blue);border-radius:48px 0 0 0"></div>
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:130px">핵심 요소부터, 단계별로</h2>
+<p class="lead" style="left:96px;top:236px">여러 가지를 한 번에 시키지 않고, <b>단계를 나눠 시켜야</b> 각각이 제대로 나옵니다.</p>
+<div style="left:96px;top:330px;width:820px;height:447px;border-radius:24px;overflow:hidden">
+  <img src="assets/해줘-결과-제미나이.png" alt="" style="width:100%;height:100%;object-fit:cover">
+  <span style="position:absolute;left:18px;top:18px;background:var(--ink);color:#fff;font-size:26px;font-weight:800;padding:8px 22px;border-radius:999px">&quot;노스페이스 진주지역 티셔츠 만들어 줘&quot;</span>
+  <span class="mk" style="position:absolute;left:160px;top:260px">1</span><span class="mk" style="position:absolute;left:540px;top:175px">2</span>
+</div>
+<div style="left:96px;top:800px;width:820px;font-size:34px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;gap:16px"><span class="mk">1</span>사람과 풍경 (티셔츠가 주인공이 아님)</div>
+  <div style="display:flex;align-items:center;gap:16px"><span class="mk">2</span>글자가 깨지고 로고가 뭉개짐</div>
+  <div style="display:flex;align-items:center;gap:16px"><span class="mk">3</span>결과물부터 한 번에</div>
+</div>
+<div style="left:1080px;top:386px;font-size:40px;font-weight:800;color:var(--yellow)">내가 한 방식</div>
+<div style="left:1080px;right:96px;top:470px;color:#fff">
+  <div class="li" style="height:176px;border-color:rgba(255,255,255,.35)"><span style="font-size:46px;font-weight:800;line-height:1.3">티셔츠에 들어갈 그래픽 + 서사 네 가지</span></div>
+  <div class="li" style="height:176px;border-color:rgba(255,255,255,.35)"><span style="font-size:46px;font-weight:800;line-height:1.3">요소마다 따로 만들어 제대로</span></div>
+  <div class="li" style="height:176px;border-color:rgba(255,255,255,.35)"><span style="font-size:46px;font-weight:800;line-height:1.3;color:var(--yellow)">핵심 요소 → 다듬기 → 확정 → 적용</span></div>
+</div>
+<span class="pg">16 / 28</span>
+</section>
+
+<!-- 14 다듬고, 확정하고, 적용 -->
+<section class="slide" data-notes="AI가 만든 그래픽을 그대로 쓰지 않고 일러스트레이터에서 직접 손봤습니다. 그렇게 앞과 뒤, 두 개를 확정했어요.<br>확정한 다음에야 티셔츠에 입혀 봤습니다. 이걸 목업이라고 해요. 실제 제품에 얹어 본 예시 이미지입니다.<br>처음 본 &quot;해줘&quot;의 결과는 이 마지막 단계부터 한 번에 만든 겁니다. 순서가 거꾸로였어요.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:130px">다듬고, 확정하고, 적용</h2>
+<p class="lead" style="left:96px;top:236px">AI가 만든 그래픽을 일러스트레이터에서 <b>직접 손봐서 확정</b>하고, 마지막에 티셔츠에 입혔습니다.</p>
+<div style="left:96px;right:96px;top:340px;display:grid;grid-template-columns:560px 352px 70px 352px 352px;column-gap:10px">
+  <div style="grid-column:1/3;font-size:32px;font-weight:800;border-bottom:4px solid var(--ink);padding-bottom:12px;margin-bottom:20px">다듬고 확정</div><div></div>
+  <div class="blue" style="grid-column:4/6;font-size:32px;font-weight:800;border-bottom:4px solid var(--blue);padding-bottom:12px;margin-bottom:20px">티셔츠에 적용</div>
+  <img src="assets/당선작-그래픽-앞.png" alt="" style="width:100%;height:440px;object-fit:contain;background:#fff;border-radius:20px">
+  <img src="assets/당선작-그래픽-뒤.jpg" alt="" style="width:100%;height:440px;object-fit:cover;border-radius:20px">
+  <div style="display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;color:var(--blue)">→</div>
+  <img src="assets/당선작-목업-앞.png" alt="" style="width:100%;height:440px;object-fit:cover;border-radius:20px">
+  <img src="assets/당선작-목업-뒤.png" alt="" style="width:100%;height:440px;object-fit:cover;border-radius:20px">
+  <div style="font-size:30px;font-weight:800;margin-top:18px">그래픽 앞<div class="d" style="font-size:26px;font-weight:500">로고 안에 진주 풍경</div></div>
+  <div style="font-size:30px;font-weight:800;margin-top:18px">그래픽 뒤<div class="d" style="font-size:26px;font-weight:500">JINJU EXPLORING</div></div><div></div>
+  <div style="grid-column:4/6;font-size:30px;font-weight:800;margin-top:18px">티셔츠 목업<div class="d" style="font-size:28px;font-weight:500">실제 제품에 입혀 본 모습 · AI로 적용</div></div>
+</div>
+<span class="pg">17 / 28</span>
+</section>
+
+<!-- 15 AI가 한 일, 내가 한 일 -->
+<section class="slide" data-notes="처음에 본 네 단계로 돌아가 볼게요. 공모전도 의도 파악, 서사, 과정, 결과 순서였습니다.<br>AI가 한 건 자료를 찾아 준 것, 그래픽 초안, 목업 세 가지입니다. 정하고, 고르고, 다듬고, 책임지는 건 전부 제가 했어요.<br>아까 늘어난 일이라고 했던 게 이겁니다.">
+<div style="left:0;right:0;top:686px;height:270px;background:var(--tint)"></div>
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:130px">AI가 한 일, 내가 한 일</h2>
+<p class="lead" style="left:96px;top:236px">AI는 찾아 주고 만들어 줬습니다. <b>정하고, 고르고, 다듬고, 책임진 건 나</b>입니다.</p>
+<div style="left:96px;right:96px;top:350px;display:grid;grid-template-columns:150px repeat(4,1fr);column-gap:24px">
+  <div style="height:130px"></div>
+  <div style="height:130px;border-bottom:4px solid var(--ink)"><span class="no" style="font-size:32px">01</span><b style="display:block;font-size:64px;line-height:1.2">의도 파악</b></div>
+  <div style="height:130px;border-bottom:4px solid var(--ink)"><span class="no" style="font-size:32px">02</span><b style="display:block;font-size:64px;line-height:1.2">서사</b></div>
+  <div style="height:130px;border-bottom:4px solid var(--ink)"><span class="no" style="font-size:32px">03</span><b style="display:block;font-size:64px;line-height:1.2">과정</b></div>
+  <div style="height:130px;border-bottom:4px solid var(--ink)"><span class="no" style="font-size:32px">04</span><b style="display:block;font-size:64px;line-height:1.2">결과</b></div>
+  <div style="height:206px;display:flex;align-items:center;font-size:44px;font-weight:800;color:var(--mute)">AI</div>
+  <div style="height:206px;display:flex;align-items:center;font-size:36px;font-weight:700;color:var(--mute)">—</div>
+  <div style="height:206px;display:flex;align-items:center;font-size:36px;font-weight:700;color:var(--sub);line-height:1.4">주제·주최 조사 돕기</div>
+  <div style="height:206px;display:flex;align-items:center;font-size:36px;font-weight:700;color:var(--sub);line-height:1.4">그래픽 초안 · 티셔츠 목업</div>
+  <div style="height:206px;display:flex;align-items:center;font-size:36px;font-weight:700;color:var(--mute)">—</div>
+  <div style="height:270px;display:flex;align-items:center;font-size:54px;font-weight:800;color:var(--blue)">나</div>
+  <div style="height:270px;display:flex;align-items:center;font-size:40px;font-weight:800;line-height:1.4">요강 읽기</div>
+  <div style="height:270px;display:flex;align-items:center;font-size:40px;font-weight:800;line-height:1.4">조사할 것 정하기 · 고르고 버리기 · 네 가지</div>
+  <div style="height:270px;display:flex;align-items:center;font-size:40px;font-weight:800;line-height:1.4">고르기 · 손보기 · 확정 · 인쇄용 파일</div>
+  <div style="height:270px;display:flex;align-items:center;font-size:40px;font-weight:800;line-height:1.4">규격 맞춰 제출</div>
+</div>
+<span class="pg">18 / 28</span>
+</section>
+
+<!-- 16 디자이너가 앱을 만들 수 있을까? -->
+<section class="slide" data-notes="포스터든 굿즈든 앱이든 순서는 같다고 했죠. 이번엔 앱으로 보여 드릴게요.<br>작년 친구 생일 때 뭐 줬는지 기억나요? 부모님 생신 때는요? 저도 기억이 안 났어요. 이 앱은 그 질문에서 시작했습니다.<br>개인 프로젝트로 시작해서 지금 스토어에 출시되어 있습니다.">
+<div style="left:1240px;top:0;width:680px;height:1080px;background:var(--tint)"></div>
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<img src="assets/경조비서-화면-금액추천.png" alt="" style="left:1390px;top:176px;width:380px;border-radius:52px;filter:drop-shadow(0 16px 36px rgba(20,50,110,.25))">
+<h2 style="left:96px;top:150px">디자이너가 앱을 만들 수 있을까?</h2>
+<p class="lead" style="left:96px;top:262px;width:1040px">AI와 함께라면 가능합니다. 소중한 사람을 <b>대신 기억하고 챙겨 주는</b> AI 비서, 경조비서를 만들었습니다.</p>
+<div class="bb c r" style="--d:.4s;right:780px;top:420px;background:var(--blue);color:#fff;font-size:44px;font-weight:800;padding:26px 48px;border-radius:54px">작년 친구 생일 때 뭐 줬더라?</div>
+<div class="bb c r" style="--d:1.2s;right:780px;top:566px;background:var(--blue);color:#fff;font-size:44px;font-weight:800;padding:26px 48px;border-radius:54px">작년 아빠 생신 때 용돈 얼마 했더라?</div>
+<span class="up" style="--d:1.9s;left:96px;top:800px;width:104px;height:104px;border-radius:28px;background:#fff;display:flex;align-items:center;justify-content:center"><img src="assets/경조비서-아이콘.png" alt="" style="height:66px"></span>
+<div class="bb c" style="--d:2.1s;left:224px;top:730px;background:#fff;font-size:44px;font-weight:800;line-height:1.4;padding:26px 48px;border-radius:54px">작년 아빠 생신 용돈은 <span class="hl">30만원</span>이었어요.<br>올해도 비슷하게?</div>
+<img src="assets/경조비서-로고.png" alt="경조비서" style="left:96px;top:968px;height:50px">
+<span class="pg">19 / 28</span>
+</section>
+
+<!-- 17 불편함에서 시작하기 -->
+<section class="slide" data-notes="공모전은 요강을 읽고 의도를 파악했죠. 내가 만드는 앱은 요강이 없어서, 내가 찾은 문제가 출발점이 됩니다.<br>기억이 안 나고, 적어 두려 해도 입력이 귀찮고, 얼마가 적당한지도 모르겠더라고요.<br>공모전 때 주제와 주최 측을 파악했던 것처럼 이미 있는 앱들을 조사했어요. 전부 손으로 입력하고, AI는 없었습니다. 여기가 빈자리였어요.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:150px">불편함에서 시작하기</h2>
+<p class="lead" style="left:96px;top:262px">내가 만드는 앱에는 요강이 없습니다. <b>내가 찾은 문제가 출발점</b>이 됩니다.</p>
+<div style="left:1392px;top:380px;width:432px;height:600px;background:var(--yellow);border-radius:32px"></div>
+<div style="left:96px;right:96px;top:380px;height:600px;display:grid;grid-template-columns:repeat(4,1fr)">
+  <div style="padding:36px 34px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span style="font-size:130px;font-weight:800;color:var(--blue);line-height:1;letter-spacing:-.03em">01</span><b style="font-size:64px;line-height:1.2;margin-top:auto">기억이<br>안 난다</b><p class="d" style="font-size:32px;margin-top:14px;min-height:90px">그때 얼마 했더라?</p></div>
+  <div style="padding:36px 34px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span style="font-size:130px;font-weight:800;color:var(--blue);line-height:1;letter-spacing:-.03em">02</span><b style="font-size:64px;line-height:1.2;margin-top:auto">입력이<br>귀찮다</b><p class="d" style="font-size:32px;margin-top:14px;min-height:90px">기존 앱이 외면받는 가장 큰 이유</p></div>
+  <div style="padding:36px 34px 36px 0;display:flex;flex-direction:column;border-top:4px solid var(--ink)"><span style="font-size:130px;font-weight:800;color:var(--blue);line-height:1;letter-spacing:-.03em">03</span><b style="font-size:64px;line-height:1.2;margin-top:auto">기준을<br>모른다</b><p class="d" style="font-size:32px;margin-top:14px;min-height:90px">얼마가 적당한지, 관계·상황마다 다름</p></div>
+  <div style="padding:36px 30px 36px 34px;display:flex;flex-direction:column"><span style="font-size:130px;font-weight:800;line-height:1;letter-spacing:-.03em">04</span><b style="font-size:64px;line-height:1.2;margin-top:auto">비어 있는<br>자리</b><p class="d" style="font-size:32px;margin-top:14px;min-height:90px;color:var(--ink)">기존 앱·엑셀 모두 손으로 입력, AI 없음</p></div>
+</div>
+<span class="pg">20 / 28</span>
+</section>
+
+<!-- 18 경조비서의 서사 네 가지 -->
+<section class="slide" data-notes="공모전 때와 같은 네 가지입니다. 누구에게는 소중한 사람을 챙기는 사람 누구나예요. 여러분이 친구 생일을 챙길 때도 쓸 수 있습니다.<br>기존 앱은 적는 앱이었는데, 적는 게 귀찮아서 다들 안 씁니다. 그래서 적는 건 AI가 대신하고, 사람은 챙기기만 하게 만들었어요.<br>적는 앱에서 챙겨 주는 앱으로. 이게 경조비서의 서사입니다.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:176px">경조비서의<br>서사 네 가지</h2>
+<p style="left:96px;top:420px;font-size:48px;font-weight:800;line-height:1.45">적는 앱에서,<br><span class="hl">챙겨 주는 앱으로.</span></p>
+<img src="assets/경조비서-로고.png" alt="경조비서" style="left:96px;top:860px;height:60px">
+<div style="left:720px;right:96px;top:170px">
+  <div class="li" style="grid-template-columns:90px 190px 1fr;height:180px;border-top:4px solid var(--ink)"><span class="no">01</span><span class="k" style="font-size:32px">누구에게</span><div><div class="v" style="font-size:56px">소중한 사람을 챙기는 누구나</div></div></div>
+  <div class="li" style="grid-template-columns:90px 190px 1fr;height:180px"><span class="no">02</span><span class="k" style="font-size:32px">무엇을</span><div><div class="v" style="font-size:56px">경조사와 기념일</div></div></div>
+  <div class="li" style="grid-template-columns:90px 190px 1fr;height:180px"><span class="no">03</span><span class="k" style="font-size:32px">왜</span><div><div class="v" style="font-size:56px">대신 챙겨 주는 앱이 없어서</div></div></div>
+  <div class="li" style="grid-template-columns:90px 190px 1fr;height:180px"><span class="no">04</span><span class="k" style="font-size:32px">어떻게</span><div><div class="v" style="font-size:56px"><span class="hl">입력은 AI가 대신</span></div></div></div>
+</div>
+<span class="pg">21 / 28</span>
+</section>
+
+<!-- 19 AI와 함께, 출시까지 -->
+<section class="slide" data-notes="기획부터 디자인, 개발, 출시까지 AI와 함께 했습니다. 앱 안에도 AI가 있어서, 청첩장을 공유하면 이름·날짜·장소를 알아서 읽어 줍니다.<br>하고 싶은 기능은 훨씬 많았지만, 처음 버전에는 비서의 기본기 네 가지만 넣고 나머지는 다음 단계로 미뤘어요. 다 넣지 않고 고르는 것, 공모전 때와 똑같죠.<br>AI가 만든 화면도 제 눈으로 확인하고 고쳤고, 출시 버튼을 누르는 것도, 그 책임도 저였습니다.">
+<div style="left:0;top:0;width:560px;height:1080px;background:var(--tint)"></div>
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span class="now" data-go="14">03 AI + 디자인 = ?</span><span data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<img src="assets/경조비서-화면-청첩장인식.png" alt="" style="left:100px;top:210px;width:360px;border-radius:50px;filter:drop-shadow(0 16px 36px rgba(20,50,110,.25))">
+<h2 style="left:656px;top:150px">AI와 함께, 출시까지</h2>
+<p class="lead" style="left:656px;top:262px;width:1168px">기획 · 디자인 · 개발 · 출시 모두 AI와 함께 했고, <b>넣을 것과 뺄 것은 내가</b> 정했습니다.</p>
+<div style="left:1296px;top:420px;width:2px;height:400px;background:var(--line)"></div>
+<div style="left:656px;top:410px;width:600px">
+  <div class="k" style="font-size:30px">처음 버전 <span style="background:var(--blue);color:#fff;font-size:22px;padding:4px 16px;border-radius:999px;margin-left:8px;vertical-align:3px">운영</span></div>
+  <b style="display:block;font-size:52px;margin-top:8px">비서의 기본기 네 가지</b>
+  <div style="margin-top:24px;display:flex;flex-direction:column;gap:16px;font-size:36px;font-weight:700">
+    <div style="display:flex;gap:14px;align-items:center"><span class="blue" style="display:flex;font-size:40px"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /> </svg></span>AI 자동 입력 (청첩장 인식)</div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="blue" style="display:flex;font-size:40px"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /> </svg></span>경조사·기념일을 한곳에</div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="blue" style="display:flex;font-size:40px"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /> </svg></span>지난 기록으로 금액 추천</div>
+    <div style="display:flex;gap:14px;align-items:center"><span class="blue" style="display:flex;font-size:40px"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /> </svg></span>다가오는 날 미리 알림</div>
+  </div>
+</div>
+<div style="left:1344px;top:410px;width:480px">
+  <div class="cap" style="font-size:30px;font-weight:800">다음 단계</div>
+  <b style="display:block;font-size:52px;margin-top:8px;color:var(--sub)">다음으로 미룬 것</b>
+  <div style="margin-top:24px;display:flex;flex-direction:column;gap:16px;font-size:36px;font-weight:700;color:var(--mute)">
+    <div style="line-height:1.5">메시지 써 주기 ·<br>가족 공유 · 선물 주문</div>
+  </div>
+</div>
+<div style="left:656px;right:96px;top:848px">
+  <div class="li" style="grid-template-columns:110px 1fr;height:78px"><b style="font-size:36px;color:var(--mute)">AI</b><span style="font-size:32px;color:var(--sub)">기획서 정리, 화면 초안, 코드, 인식과 추천</span></div>
+  <div class="li" style="grid-template-columns:110px 1fr;height:78px"><b class="blue" style="font-size:36px">나</b><b style="font-size:34px">문제 찾기, 넣고 뺄 것, 화면 확인, 출시 결정</b></div>
+</div>
+<span class="pg">22 / 28</span>
+</section>
+
+<!-- 간지 04 -->
+<section class="slide div" data-notes="(간지) 마지막 네 번째 이야기로 넘어갑니다. 다음 장에서 바로 시작하세요.">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="big">04</div><div class="t">포트폴리오</div><div class="s">포트폴리오와 취업·진학에 어떻게 쓰는지</div>
+<div class="bb r" style="left:1400px;top:220px;width:380px;height:190px;background:var(--yellow);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="toc"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span class="now" data-go="23">04 포트폴리오</span></div>
+</section>
+
+<!-- 20 현장에서 필요한 세 가지 -->
+<section class="slide" data-notes="마지막 네 번째입니다. 오늘 본 걸 포트폴리오와 취업에 어떻게 쓰는지.<br>첫째 만들기 전에 정하는 힘, 둘째 AI가 낸 걸 고르고 고치는 눈과 기본기, 셋째 책임감입니다.<br>공모전 요강에도 남의 것을 베끼면 취소되고 책임은 낸 사람이 진다고 적혀 있었어요. AI가 만들어 줘도 마찬가지예요.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span class="now" data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:150px">현장에서 필요한 세 가지</h2>
+<p class="lead" style="left:96px;top:262px">오늘 본 공모전과 앱, <b>둘 다 이 세 가지</b>를 썼습니다.</p>
+<div style="left:96px;right:96px;top:380px">
+  <div class="li" style="grid-template-columns:240px 620px 1fr;height:190px;border-top:4px solid var(--ink)"><span style="font-size:130px;font-weight:800;color:var(--blue);letter-spacing:-.03em;line-height:1">01</span><b style="font-size:68px">서사 (기획력)</b><div><div style="font-size:36px;font-weight:700">만들기 전에 정하는 힘</div><div class="k" style="margin-top:8px">서사 네 가지</div></div></div>
+  <div class="li" style="grid-template-columns:240px 620px 1fr;height:190px"><span style="font-size:130px;font-weight:800;color:var(--blue);letter-spacing:-.03em;line-height:1">02</span><b style="font-size:68px">고르고 고치는 눈</b><div><div style="font-size:36px;font-weight:700">AI가 낸 것을 고르는 기본기</div><div class="k" style="margin-top:8px">직접 손보기, 자격증</div></div></div>
+  <div class="li" style="grid-template-columns:240px 620px 1fr;height:190px"><span style="font-size:130px;font-weight:800;color:var(--blue);letter-spacing:-.03em;line-height:1">03</span><b style="font-size:68px">책임감</b><div><div style="font-size:36px;font-weight:700;line-height:1.35">결과물을 직접 확인하고, 남의 것을 베끼지 않기</div><div class="k" style="margin-top:8px">두 번 확인, 베끼기 금지</div></div></div>
+</div>
+<span class="pg">24 / 28</span>
+</section>
+
+<!-- 21 포트폴리오 한 장은 이렇게 -->
+<section class="slide" data-notes="손들기. 포트폴리오에 넣을 게 없다고 걱정해 본 사람? 저도 3년 전에 똑같았어요. 수업 과제도 포트폴리오가 돼요.<br>결과 이미지만 있는 포트폴리오는 AI로 누구나 만들 수 있어요. 회사도 대학도 보는 건 왜 이렇게 만들었는지입니다.<br>면접에서 &quot;이 작업 설명해 보세요&quot;라고 하면, 이 순서 그대로 말하면 됩니다. 오늘 제가 한 이야기가 바로 그 설명이었어요.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span class="now" data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:130px">포트폴리오 한 장은 이렇게</h2>
+<p class="lead" style="left:96px;top:236px">결과 이미지만이 아니라, <b class="hl">왜 이렇게 만들었는지</b>를 보여 줍니다.</p>
+<div style="left:96px;right:96px;top:336px;height:520px;background:#fff;border-radius:28px;box-shadow:0 14px 40px rgba(40,40,30,.10);display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:40px 20px">
+  <div style="padding:0 24px;border-right:2px solid var(--line)"><span class="no" style="font-size:30px">01</span><b style="display:block;font-size:56px;line-height:1.2">의도 파악</b>
+    <div style="height:270px;margin-top:22px;border-radius:16px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:120px;color:var(--blue)"><svg class="ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" > <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M10 9H8" /> <path d="M16 13H8" /> <path d="M16 17H8" /> </svg></div></div>
+  <div style="padding:0 24px;border-right:2px solid var(--line)"><span class="no" style="font-size:30px">02</span><b class="blue" style="display:block;font-size:56px;line-height:1.2">서사</b>
+    <div style="height:270px;margin-top:22px;border-radius:16px;background:var(--tint);display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 30px;font-size:32px;font-weight:800"><span><span class="blue">01</span> 누구에게</span><span><span class="blue">02</span> 무엇을</span><span><span class="blue">03</span> 왜</span><span><span class="blue">04</span> 어떻게</span></div></div>
+  <div style="padding:0 24px;border-right:2px solid var(--line)"><span class="no" style="font-size:30px">03</span><b style="display:block;font-size:56px;line-height:1.2">과정</b>
+    <img src="assets/당선작-그래픽-앞.png" alt="" style="height:270px;width:100%;margin-top:22px;object-fit:contain;border-radius:16px;background:var(--bg)"></div>
+  <div style="padding:0 24px"><span class="no" style="font-size:30px">04</span><b style="display:block;font-size:56px;line-height:1.2">결과</b>
+    <img src="assets/당선작-목업-뒤.png" alt="" style="height:270px;width:100%;margin-top:22px;object-fit:cover;object-position:center 30%;border-radius:16px"></div>
+</div>
+<p style="left:96px;right:96px;top:896px;font-size:34px;line-height:1.5;color:var(--sub)">수업 과제 하나도 이 순서로 정리하면 <b style="color:var(--ink)">포트폴리오</b>가 되고, <b style="color:var(--ink)">면접에서 설명할 때도 이 순서</b>입니다.</p>
+<span class="pg">25 / 28</span>
+</section>
+
+<!-- 22 서사는 회사에서 기획 -->
+<section class="slide" data-notes="오늘 계속 서사라고 불렀죠. 회사에서는 이걸 기획이라고 부릅니다.<br>채용 공고에서, 포트폴리오에서, 면접이나 대학 입시에서 기획 의도라는 말을 보게 될 거예요. 그때 오늘 본 네 가지를 떠올려 주세요.<br>제가 낸 공모전의 응모 자격은 누구나였습니다. 포트폴리오가 비어 있다면 공모전이 가장 빠른 첫 실적이에요.">
+<nav class="nav"><span data-go="5">01 디자이너의 일</span><span data-go="8">02 서사 정하기</span><span data-go="14">03 AI + 디자인 = ?</span><span class="now" data-go="23">04 포트폴리오</span></nav><img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<h2 style="left:96px;top:176px">서사는<br>회사에서 기획</h2>
+<p style="left:96px;top:420px;font-size:76px;font-weight:800;letter-spacing:-.02em"><span class="hl">서사 = 기획</span></p>
+<p class="lead" style="left:96px;top:556px;width:520px">앞으로 이 말을 이런 곳에서 만나게 됩니다.</p>
+<div class="bb" style="left:96px;top:800px;width:300px;height:150px;background:var(--tint);color:var(--blue)"><div class="dots s"><i></i><i></i><i></i></div></div>
+<div style="left:720px;right:96px;top:170px">
+  <div class="li" style="grid-template-columns:280px 1fr;height:170px;border-top:4px solid var(--ink)"><span class="k" style="font-size:32px">채용 공고</span><div class="v">&quot;기획 의도를 설명할 수 있는 분&quot;</div></div>
+  <div class="li" style="grid-template-columns:280px 1fr;height:170px"><span class="k" style="font-size:32px">포트폴리오</span><div class="v">기획 의도</div></div>
+  <div class="li" style="grid-template-columns:280px 1fr;height:190px"><span class="k" style="font-size:32px">면접 · 대학 입시</span><div><div class="v">&quot;왜 이렇게 만들었나요?&quot;</div><div class="d">서사를 묻는 질문</div></div></div>
+  <div class="li band" style="grid-template-columns:280px 1fr;height:190px"><span class="k" style="font-size:32px;color:var(--ink)">지금 시작할 것</span><div><div class="v">공모전</div><div class="d" style="color:var(--ink)">누구나 낼 수 있는 첫 실적 · 요즘은 AI 공모전도 많음</div></div></div>
+</div>
+<span class="pg">26 / 28</span>
+</section>
+
+<!-- 23 마무리 -->
+<section class="slide" data-notes="오늘 이야기를 한 줄로 줄이면 이겁니다. AI한테 &quot;만들어 줘&quot;라고 하기 전에, 네 가지부터.<br>1학년은 지금 하는 과제 하나에 네 가지를 붙여 보세요. 2학년은 가지고 있는 작품 세 개에 서사를 붙이면 포트폴리오의 시작입니다.<br>처음에 3년 전 저한테 해 주고 싶었던 이야기를 하겠다고 했죠. 이게 그 이야기였습니다. 들어 주셔서 고맙습니다." style="background:var(--blue);color:#fff">
+<img class="logo" src="assets/로고-woori-white.png" alt="우리기획">
+<div class="bb" style="--d:.1s;left:96px;top:150px;width:1330px;height:480px;background:#fff;color:var(--ink);padding:62px 80px">
+  <div style="font-size:146px;font-weight:800;letter-spacing:-.04em;line-height:1.2">AI는 그리고,<br><span class="blue">디자이너는 정한다</span></div>
+</div>
+<div class="bb r" style="--d:.7s;left:1490px;top:270px;width:320px;height:160px;background:var(--yellow);color:var(--ink)"><div class="dots s"><i></i><i></i><i></i></div></div>
+<div class="up" style="--d:.9s;left:96px;top:722px;font-size:70px;font-weight:800;letter-spacing:-.02em">AI에게 시키기 전에, <span style="color:var(--yellow)">네 가지부터</span></div>
+<div class="up" style="--d:1.1s;left:100px;top:834px;font-size:44px;font-weight:700">누구에게 · 무엇을 · 왜 · 어떻게</div>
+<div style="left:96px;right:96px;top:968px;border-top:2px solid rgba(255,255,255,.35);padding-top:22px;font-size:30px;font-weight:700;opacity:.9">3년 전의 나에게 해 주고 싶었던 이야기</div>
+</section>
+
+<!-- 24 질의응답 -->
+<section class="slide" data-notes="사전 설문에서 많이 나온 질문부터 두세 개 읽고 답하겠습니다.<br>그다음 현장 질문을 받고, 팀장님도 같이 답해 주실 거예요.">
+<img class="logo" src="assets/로고-woori-red.png" alt="우리기획">
+<div style="left:104px;top:236px;font-size:40px;font-weight:800;color:var(--blue)">질의응답</div>
+<div style="left:88px;top:270px;font-size:340px;font-weight:800;letter-spacing:-.04em;line-height:1.14">Q<span class="blue">&amp;</span>A</div>
+<div class="bb r" style="left:1100px;top:330px;width:420px;height:210px;background:var(--yellow);color:var(--ink)"><div class="dots"><i></i><i></i><i></i></div></div>
+<div style="left:96px;right:96px;top:760px;border-top:2px solid var(--line);padding-top:44px;display:flex;align-items:center;gap:26px;font-size:42px;font-weight:800">
+  <img src="assets/강사-seo-seungmi.jpg" alt="" style="width:150px;height:150px;border-radius:50%;object-fit:cover">서승미 팀장
+  <img src="assets/강사-kim-nakyung.jpg" alt="" style="width:150px;height:150px;border-radius:50%;object-fit:cover;margin-left:70px">김나경 선임
+</div>
+</section>
+
+</div><div id="notes"></div><div id="bar"></div>
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')), notes=document.getElementById('notes'), bar=document.getElementById('bar');
+  var i=Math.max(0,Math.min(slides.length-1,(parseInt(location.hash.slice(1),10)||1)-1)), grid=false;
+  function fit(){ if(grid) return; var s=Math.min(innerWidth/1920,innerHeight/1080); slides.forEach(function(el){el.style.transform='scale('+s+')';}); }
+  function show(n){ i=Math.max(0,Math.min(slides.length-1,n)); slides.forEach(function(el,k){el.classList.toggle('on',k===i);});
+    notes.innerHTML='<b>발표자 노트 · '+(i+1)+' / '+slides.length+'</b>'+slides[i].getAttribute('data-notes');
+    bar.textContent=(i+1)+' / '+slides.length+'   N 노트 · F 전체화면 · G 전체 보기'; history.replaceState(null,'','#'+(i+1)); }
+  function toggleGrid(){ grid=!grid; document.body.classList.toggle('grid',grid);
+    if(grid){ slides.forEach(function(el){ var w=document.createElement('div'); w.className='gcell'; el.parentNode.insertBefore(w,el); w.appendChild(el);
+      var s=w.clientWidth/1920; el.style.transform='scale('+s+')'; el.style.transformOrigin='0 0'; }); }
+    else { slides.forEach(function(el){ var w=el.parentNode; w.parentNode.insertBefore(el,w); w.remove(); el.style.transformOrigin='center center'; }); fit(); show(i); } }
+  addEventListener('resize',function(){ if(grid){ slides.forEach(function(el){ el.style.transform='scale('+(el.parentNode.clientWidth/1920)+')'; }); } else fit(); });
+  addEventListener('keydown',function(e){ var k=e.key;
+    if(grid && k!=='g' && k!=='G' && k!=='Escape') return;
+    if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();show(i+1);}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'){e.preventDefault();show(i-1);}
+    else if(k==='Home')show(0); else if(k==='End')show(slides.length-1);
+    else if(k==='n'||k==='N')notes.classList.toggle('on');
+    else if(k==='f'||k==='F'){ if(!document.fullscreenElement)document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+    else if(k==='g'||k==='G'||(k==='Escape'&&grid))toggleGrid(); });
+  document.getElementById('stage').addEventListener('click',function(e){
+    if(grid){ var s=e.target.closest('.slide'); if(s){ var n=slides.indexOf(s); toggleGrid(); show(n);} return; }
+    var g=e.target.closest('[data-go]'); if(g){ show(+g.getAttribute('data-go')-1); return; }
+    if(e.clientX<innerWidth/3) show(i-1); else show(i+1); });
+  if(/[?&]still/.test(location.search)) document.body.classList.add("still");
+  fit(); show(i);
+})();
+</script></body></html>
